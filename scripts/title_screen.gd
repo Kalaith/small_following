@@ -6,7 +6,8 @@ signal level_requested(area_id: String)
 signal settings_requested
 signal new_game_requested
 
-const TitleBackdrop = preload("res://scripts/title_backdrop.gd")
+const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
+const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
 
 const INK := Color("110d1c")
 const LILAC := Color("d7b9ff")
@@ -50,7 +51,7 @@ var _journey_label: Label
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	TitleBackdrop.mount(self, true)
+	TitleBackdrop.mount(self, TITLE_ART, true)
 	_build_controls()
 	resized.connect(_layout)
 	# Wrapped text settles its height a frame late; re-centre the menu when it does.
