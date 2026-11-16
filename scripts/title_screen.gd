@@ -16,6 +16,7 @@ const MUTED := Color("aa96bb")
 const GOLD := Color("dbb879")
 const ACCESS_PASSWORD: String = "PLZKTKS"
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
+const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 
 var unlocked: bool = false
 var current_area: String = "bramblewick"
@@ -169,6 +170,9 @@ func _build_controls() -> void:
 	var settings: Button = _button("Settings", false)
 	settings.pressed.connect(func() -> void: settings_requested.emit())
 	_menu.add_child(settings)
+	var credits: Button = _button("Credits", false)
+	credits.pressed.connect(func() -> void: CreditsPage.open(self))
+	_menu.add_child(credits)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 10
 	_menu.add_child(spacer)
