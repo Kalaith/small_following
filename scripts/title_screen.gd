@@ -15,6 +15,7 @@ const WHITE := Color("f1e5ff")
 const MUTED := Color("aa96bb")
 const GOLD := Color("dbb879")
 const ACCESS_PASSWORD: String = "PLZKTKS"
+const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 
 var unlocked: bool = false
 var current_area: String = "bramblewick"
@@ -29,7 +30,7 @@ var continue_button: Button
 var new_game_button: Button
 var confirm_new_game_button: Button
 var cancel_new_game_button: Button
-var _new_game_confirm: VBoxContainer
+var _new_game_confirm: Confirm
 var password_input: LineEdit
 var unlock_button: Button
 var level_one_button: Button
@@ -76,22 +77,10 @@ func configure(area_id: String, available: bool, progress: bool = false, fair_op
 ## Without saved progress there is nothing to lose, so the new game starts at once.
 func request_new_game() -> void:
 	if has_progress:
-		_new_game_confirm.show()
-		cancel_new_game_button.grab_focus()
+		_new_game_confirm.ask(new_game_button)
 		_refresh()
 	else:
 		new_game_requested.emit()
-
-
-func _confirm_new_game() -> void:
-	_new_game_confirm.hide()
-	new_game_requested.emit()
-
-
-func _cancel_new_game() -> void:
-	_new_game_confirm.hide()
-	new_game_button.grab_focus()
-	_refresh()
 
 
 func submit_password(value: String) -> bool:
@@ -159,9 +148,8 @@ func _build_controls() -> void:
 	new_game_button = _button("New game", false)
 	new_game_button.pressed.connect(request_new_game)
 	_menu.add_child(new_game_button)
-	_new_game_confirm = VBoxContainer.new()
+	_new_game_confirm = Confirm.new()
 	_new_game_confirm.add_theme_constant_override("separation", 8)
-	_new_game_confirm.hide()
 	_menu.add_child(_new_game_confirm)
 	var warning: Label = _label("Start over from round 1 in Bramblewick? Your donations, recruits and inscriptions will be cleared. A copy of this save is kept beside it as progression.json.previous.", 14, Color("f0b7c4"))
 	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -171,12 +159,13 @@ func _build_controls() -> void:
 	_new_game_confirm.add_child(confirm_row)
 	confirm_new_game_button = _button("Start over", false)
 	confirm_new_game_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	confirm_new_game_button.pressed.connect(_confirm_new_game)
 	confirm_row.add_child(confirm_new_game_button)
 	cancel_new_game_button = _button("Keep my save", true)
 	cancel_new_game_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cancel_new_game_button.pressed.connect(_cancel_new_game)
 	confirm_row.add_child(cancel_new_game_button)
+	_new_game_confirm.setup(warning, confirm_new_game_button, cancel_new_game_button)
+	_new_game_confirm.confirmed.connect(func() -> void: new_game_requested.emit())
+	_new_game_confirm.kept.connect(_refresh)
 	var settings: Button = _button("Settings", false)
 	settings.pressed.connect(func() -> void: settings_requested.emit())
 	_menu.add_child(settings)
