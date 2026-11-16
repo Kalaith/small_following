@@ -1,73 +1,66 @@
-# Small Following commercial readiness
+# Small Following: agent TODO
 
-Reviewed 2026-10-17 from source and release configuration. This is a static
-review; no fresh export, runtime session, storefront review, or player playtest
-was completed.
+Updated 16 November 2026. Only outstanding work an agent can do alone belongs
+here: bug fixes, required improvements and next steps. Left out on purpose
+because they need the owner: playing the abbey by hand and retuning the Pope
+from it, the manual release-candidate run, and the release metadata (version
+label and date, base currency for the $5 price, supported systems, support
+contact).
 
-## Confirmed release direction
+Direction (owner, confirmed): the complete story through the hilltop abbey
+and the Pope; a Steam release at $5; bundled audio, art and toolkit assets
+are cleared for commercial use. All six areas are built.
 
-- Complete story through the hilltop abbey and the Pope encounters.
-- Steam release at $5. Base currency is not yet specified.
-- Owner confirms all bundled audio, icon/art, and toolkit assets are cleared for
-  commercial use.
-
-## Assessment
-
-- The project implements all six areas, ending with the hilltop abbey and the
-  Pope, and exports Web and Windows. The abbey has not been played by a person
-  yet, only by a bot and by screenshots.
-- Progression and preferences have separate saves, and purchases persist before
-  spending. Those systems still need release-build and recovery verification.
-- The Steam listing, final Windows build, and supported OS/device list were not
-  reviewed in this pass.
-
-## Agent work
-
-### Complete the campaign
-
-- [x] Draft the abbey plan: the procession (everyone won walks to the Pope and
-  pleads), built and recorded in `docs/MAP_ROADMAP.md`.
-- [x] Implement the abbey as area six: world and audiences, balance data, a
-  36-node local circle, the Pope, travel gate, and save schema 8 (schema 7 saves
-  load unchanged).
-- [x] Add the Pope and the final campaign ending; title level selection,
-  catalogs and access validation know the abbey; the ending shows only after the
-  Pope is won.
-- [x] Rosecourt's completion copy reflects the King's state. The old demo-ending
-  copy is gone from Bramblewick's circle.
-- [ ] Play the abbey by hand and retune `abbey.pope.conviction`, the plea
-  strengths and the helper stats. A bot with a full circle wins at about 24 of 30
-  seconds; a circle without its last tier falls short (95%); followers alone
-  reach about a third.
-- [ ] Resolve the 20-phrase-per-second speech cap question in
-  `docs/MAP_ROADMAP.md`. Quillmoor's later talking ranks can be clipped while
-  Rosecourt turns excess rate into stronger phrases. Make the rule consistent
-  across maps and update balance data and previews.
-
-### Prepare the Steam release
-
-- [ ] Replace the prototype project description with copy for the complete
-  campaign. Add Steam-specific build metadata alongside the existing WebHatchery
-  and itch settings; do not break those existing targets.
-- [ ] Create a reproducible, version-labeled Windows Steam build/package and
-  document the SteamPipe inputs an owner must supply. Keep uploads and store
-  changes separate from local build preparation.
-- [ ] Check shipped third-party license terms and include any required notices.
-  The owner has confirmed commercial clearance for the bundled assets.
-- [ ] Build and launch a release candidate from one commit. Manually check the
-  campaign from a fresh save through the Pope ending, return play, purchases,
-  save recovery, keyboard/gamepad navigation, window resizing, and Steam launch
-  behavior. Record build hashes and OS/Steam client versions; do not publish.
-- [ ] Prepare Steam store copy and a review checklist for screenshots, trailer,
-  content description, supported platforms, accessibility notes, support
-  contact, and the $5 price.
-
-## Release metadata still needed
-
-- Version label and release date.
-- Base currency for the $5 price.
-- Supported Steam operating systems beyond the current Windows export.
-- Support contact.
+Review basis (16 November): the headless editor import is clean. The project
+has no headless checks by design, so nothing else was run, and nothing was
+looked at or played.
 
 Project constraint: do not add automated test suites or fixtures. Follow
 `AGENTS.md` for parse/import and visual/runtime verification.
+
+## 1. Required
+
+- [ ] **The project still describes a prototype.** `project.godot` says
+  "A small, directly controlled cultist in a growing village. Movement and
+  round prototype." Replace it, and the `publish.json` description, with
+  copy for the complete campaign.
+- [ ] **One speech cap rule for every map.** Every gathering and boss caps
+  speech at 20 phrases a second; Rosecourt alone turns the excess into
+  heavier phrases, so Quillmoor's last talk ranks are partly clipped
+  (`docs/MAP_ROADMAP.md`). Apply Rosecourt's rule on every map, then
+  update the balance data and the upgrade previews so no rank is wasted.
+- [ ] **Version.** `project.godot` has no `config/version`. Add one, show
+  it on the title, and carry it into the Windows preset.
+- [ ] **Credits and licence notices.** No credits page exists. Add one
+  with Godot's licence and third-party notices read from the engine, and
+  check the bundled audio, art and toolkit assets for notices their
+  licences require.
+- [ ] **Windows executable details.** The preset has
+  `application/modify_resources=false` and no icon; set icon, product,
+  company, version and copyright.
+
+## 2. Verification an agent can do
+
+- [ ] **A scripted pass from a fresh save to the Pope ending** through the
+  capture tour, with keyboard and with pad input, then window resizing,
+  return play after the ending, a purchase, and recovery from a corrupt
+  save (the backup loads). Record what was and was not exercised.
+- [ ] **Browser pass.** `.\publish.ps1 -BuildOnly`, serve the web build
+  locally and play Bramblewick's first round in Chrome; check the console.
+
+## 3. Steam preparation
+
+- [ ] **A reproducible, version-labelled Windows build** from one commit
+  with `.\publish.ps1 -BuildOnly`; record the commit and the build hash,
+  and write down the SteamPipe inputs the owner must supply. Keep the
+  existing web and itch targets working. Do not upload.
+- [ ] **Store copy and a review checklist** in `docs/STORE.md`: short and
+  long description, feature list, a screenshot shot list, content
+  description, accessibility notes, and blanks for the metadata above.
+
+## Rules that still hold
+
+- Progression and preferences save separately; a purchase persists before
+  it spends.
+- Each map teaches one mechanic and its effects stay local to it.
+- Files stay under 800 lines. See `AGENTS.md`.
