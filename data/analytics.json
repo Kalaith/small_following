@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
+  "game": "small_following",
+  "write_key": "hs-e6d79bd5379dc1d0a54a4276093f6ed5c75353417fac09a8"
+}
