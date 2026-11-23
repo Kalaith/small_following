@@ -25,6 +25,7 @@ const AreaBuilder = preload("res://scripts/area_builder.gd")
 const HelperCrew = preload("res://scripts/helper_crew.gd")
 const BossRoster = preload("res://scripts/boss_roster.gd")
 const SettingsWiring = preload("res://scripts/settings_wiring.gd")
+const AnalyticsWiring = preload("res://scripts/analytics_wiring.gd")
 const START_POSITION := Vector2(780, 680)
 ## Gatherings, merchants, opponents' villagers and the round length are balance
 ## data in data/balance.json; Bramblewick crowds are small huddles of three or
@@ -44,6 +45,8 @@ var settings_screen: Control
 var settings_button: Button
 ## Settings screen signals, the debounced preferences save and rebinding.
 var settings_wiring: Node
+## Anonymous play stats (analytics_wiring.gd).
+var analytics: Node
 ## Builds each area's world and audiences into the lists below.
 var area: AreaBuilder
 ## Hires, places and tunes the helpers for the active area.
@@ -138,6 +141,8 @@ func _ready() -> void:
 	_build_title()
 	village_input = preload("res://scripts/village_input.gd").new()
 	add_child(village_input)
+	analytics = AnalyticsWiring.new(self)
+	add_child(analytics)
 	if settings.values.fullscreen and not OS.has_feature("web"):
 		settings_wiring.set_fullscreen(true)
 	apply_upgrades()

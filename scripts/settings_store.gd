@@ -13,6 +13,7 @@ const CURRENT_SCHEMA: int = 2
 const DEFAULTS: Dictionary = {
 	"master": 1.0, "music": 1.0, "footsteps": 1.0, "speech": 1.0,
 	"muted": false, "voice_muted": false, "fullscreen": false, "reduce_motion": false,
+	"share_play_data": true,
 }
 ## Physical keyboard slots; gamepad events and reserved navigation stay intact.
 const KEY_ACTIONS: Dictionary = {

@@ -57,7 +57,7 @@ func save_now() -> void:
 
 
 func refresh() -> void:
-	game.settings_screen.refresh(game.game_audio, is_fullscreen(), game.settings.last_error, game.settings.values.reduce_motion)
+	game.settings_screen.refresh(game.game_audio, is_fullscreen(), game.settings.last_error, game.settings.values.reduce_motion, bool(game.settings.values.get("share_play_data", true)))
 	game.settings_screen.refresh_bindings(game.settings.key_bindings)
 	game.settings_screen.refresh_pad(game.settings.pad_bindings)
 
@@ -97,6 +97,7 @@ func build() -> void:
 	game.settings_screen.voice_mute_requested.connect(game.game_audio.toggle_voice)
 	game.settings_screen.fullscreen_requested.connect(set_fullscreen)
 	game.settings_screen.reduce_motion_requested.connect(set_reduce_motion)
+	game.settings_screen.share_requested.connect(func(value: bool) -> void: game.analytics.set_share(value))
 	game.settings_screen.binding_requested.connect(_rebind_key)
 	game.settings_screen.reset_keys_requested.connect(_reset_keys)
 	game.settings_screen.pad_binding_requested.connect(_rebind_pad)

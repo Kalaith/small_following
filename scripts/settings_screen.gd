@@ -8,6 +8,7 @@ signal mute_requested
 signal voice_mute_requested
 signal fullscreen_requested(value: bool)
 signal reduce_motion_requested(value: bool)
+signal share_requested(value: bool)
 signal binding_requested(action: String, slot: int, code: int)
 signal reset_keys_requested
 signal pad_binding_requested(action: String, button: int)
@@ -37,6 +38,7 @@ var mute_button: CheckButton
 var speech_button: CheckButton
 var fullscreen_button: CheckButton
 var motion_button: CheckButton
+var share_button: CheckButton
 var close_button: Button
 var exit_button: Button
 var notice: Label
@@ -148,6 +150,9 @@ func _ready() -> void:
 	motion_button = _toggle("Reduce motion (still payouts, no cloak flutter)")
 	motion_button.toggled.connect(func(value: bool) -> void: reduce_motion_requested.emit(value))
 	rows.add_child(motion_button)
+	share_button = _toggle("Share anonymous play stats")
+	share_button.toggled.connect(func(value: bool) -> void: share_requested.emit(value))
+	rows.add_child(share_button)
 	_build_key_mapping()
 	var hint := _label("Movement and the round timer continue, including while choosing a key.", 14, Color("bdaece"))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -234,7 +239,7 @@ func _layout() -> void:
 	panel.position = (size - panel.size) * 0.5
 
 
-func refresh(audio: GameAudio, fullscreen: bool, message: String, reduce_motion: bool = false) -> void:
+func refresh(audio: GameAudio, fullscreen: bool, message: String, reduce_motion: bool = false, share: bool = true) -> void:
 	for channel in sliders:
 		sliders[channel].set_value_no_signal(audio.volumes[channel] * 100.0)
 		percentages[channel].text = "%d%%" % roundi(audio.volumes[channel] * 100.0)
@@ -242,6 +247,7 @@ func refresh(audio: GameAudio, fullscreen: bool, message: String, reduce_motion:
 	speech_button.set_pressed_no_signal(audio.voice_muted)
 	fullscreen_button.set_pressed_no_signal(fullscreen)
 	motion_button.set_pressed_no_signal(reduce_motion)
+	share_button.set_pressed_no_signal(share)
 	mute_button.text = "Mute all sound   ·   " + Keys.hint("toggle_audio")
 	speech_button.text = "Mute nonsense speech   ·   " + Keys.hint("toggle_voice")
 	fullscreen_button.text = "Fullscreen   ·   " + Keys.hint("toggle_fullscreen")

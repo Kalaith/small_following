@@ -13,6 +13,10 @@ func tour() -> void:
 	main.set_settings_visible(true)
 	await seconds(0.5)
 	await shot("settings")
+	var share: Control = main.settings_screen.share_button
+	(share.get_parent().get_parent() as ScrollContainer).ensure_control_visible(share)
+	await seconds(0.3)
+	await shot("settings_display")
 	main.set_settings_visible(false)
 	main.start_new_game()
 	await seconds(2.0)
