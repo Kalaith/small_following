@@ -15,8 +15,8 @@ static func started(progression: RefCounted) -> Dictionary:
 	for id in progression.purchased:
 		ranks[str(id)] = int(progression.purchased[id])
 	return {
-		"mode": str(progression.active_area), "wave": int(progression.round_number),
-		"lab": ranks, "upgrades": ranks.size(), "coins": int(progression.coins),
+		"area": str(progression.active_area), "round": int(progression.round_number),
+		"upgrade_ranks": ranks, "upgrades": ranks.size(), "coins": int(progression.coins),
 		"followers_total": int(progression.total_recruits),
 	}
 
