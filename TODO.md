@@ -1,24 +1,25 @@
 # Small Following: agent TODO
 
-Updated 25 November 2026. Only outstanding work an agent can do alone belongs
-here. Left out on purpose because they need the owner: playing the abbey by
-hand and retuning the Pope from it (see the measured attempt in
-`docs/RELEASE.md`), the manual release-candidate run, the release metadata
-(version label and date, base currency for the $5 price, supported systems,
-support contact), the SteamPipe inputs and whether Steam builds report
-analytics as `steam` (`docs/RELEASE.md`), and filling `docs/STORE.md`.
+Release scope is the six-area campaign through the hilltop abbey and the Pope, at the planned $5 price.
 
-Direction (owner, confirmed): the complete story through the hilltop abbey
-and the Pope; a Steam release at $5; bundled audio, art and toolkit assets
-are cleared for commercial use. All six areas are built.
+The existing campaign capture stages the Pope's win after its route falls short. Use
+the current capture, game data and executable for this pass. Keep the existing tuning
+and the project's restriction on new tests, scripts and fixtures.
 
-Project constraint: do not add automated test suites or fixtures. Follow
-`AGENTS.md` for parse/import and visual/runtime verification. The release
-pass is the capture tour's `-- --campaign` mode.
+## Next agent tasks for Steam
 
-## Open
+- [ ] Calculate what the abbey allows in one round. From the live abbey data,
+  `scripts/pope.gd` and procession rules, derive an optimistic ceiling on advocates and
+  conviction with all ranks bought. Account for arrival time, plea rate and direct
+  preaching once the Pope listens. Compare it to the existing campaign capture in
+  `docs/RELEASE.md`. State whether the target is mathematically unreachable or the route
+  is still unproven. Keep this pass to measurement.
 
-Nothing an agent can do alone is open. See the owner items above.
+- [ ] Verify the candidate survives moving the install. Extract the Windows ZIP identified
+  in `docs/RELEASE.md` into a clean folder and automate a round and a purchase through the
+  executable, using a disposable profile with sharing off. Launch a second copy from a
+  different folder with the same profile. Verify the rank, donations and interface-size
+  preference survive. Record the ZIP hash and results using the existing release notes.
 
 ## Rules that still hold
 
