@@ -124,6 +124,7 @@ func _ready() -> void:
 	game_audio.apply_preferences(settings.values)
 	DonationPopup.reduce_motion = settings.values.reduce_motion
 	player.reduce_motion = settings.values.reduce_motion
+	preload("res://addons/hatchery/settings/display.gd").set_ui_scale(get_tree(), float(settings.values.ui_scale))
 	game_audio.name = "GameAudio"
 	add_child(game_audio)
 	game_audio.preferences_changed.connect(settings_wiring.audio_preferences_changed)

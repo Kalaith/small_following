@@ -13,8 +13,10 @@ const CURRENT_SCHEMA: int = 2
 const DEFAULTS: Dictionary = {
 	"master": 1.0, "music": 1.0, "footsteps": 1.0, "speech": 1.0,
 	"muted": false, "voice_muted": false, "fullscreen": false, "reduce_motion": false,
-	"share_play_data": true,
+	"share_play_data": true, "ui_scale": 1.0,
 }
+## Interface size: the whole picture's scale on top of the window's layout.
+const UI_SCALE_RANGE := Vector2(0.75, 1.5)
 ## Physical keyboard slots; gamepad events and reserved navigation stay intact.
 const KEY_ACTIONS: Dictionary = {
 	"move_left": "Move left", "move_right": "Move right",
@@ -42,6 +44,7 @@ var path: String:
 
 func _init(settings_path: String = "user://settings.json") -> void:
 	super(DEFAULTS, settings_path, CURRENT_SCHEMA)
+	ranges["ui_scale"] = UI_SCALE_RANGE
 	keys = KeyBindings.new(KEY_ACTIONS)
 	pad = PadBindings.new(PAD_ACTIONS)
 	_reset_bindings()

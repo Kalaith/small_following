@@ -37,6 +37,15 @@ func set_reduce_motion(enabled: bool) -> void:
 	queue_save()
 
 
+## Interface size: scales the whole picture on top of the window's layout.
+func set_ui_scale(factor: float) -> void:
+	if not game.settings.set_value("ui_scale", factor):
+		return
+	Display.set_ui_scale(game.get_tree(), factor)
+	game.area.fit_camera()
+	queue_save()
+
+
 func audio_preferences_changed() -> void:
 	for channel in game.game_audio.volumes:
 		game.settings.values[channel] = game.game_audio.volumes[channel]
@@ -57,7 +66,7 @@ func save_now() -> void:
 
 
 func refresh() -> void:
-	game.settings_screen.refresh(game.game_audio, is_fullscreen(), game.settings.last_error, game.settings.values.reduce_motion, bool(game.settings.values.get("share_play_data", true)))
+	game.settings_screen.refresh(game.game_audio, is_fullscreen(), game.settings.last_error, game.settings.values.reduce_motion, bool(game.settings.values.get("share_play_data", true)), float(game.settings.values.get("ui_scale", 1.0)))
 	game.settings_screen.refresh_bindings(game.settings.key_bindings)
 	game.settings_screen.refresh_pad(game.settings.pad_bindings)
 
@@ -97,6 +106,7 @@ func build() -> void:
 	game.settings_screen.voice_mute_requested.connect(game.game_audio.toggle_voice)
 	game.settings_screen.fullscreen_requested.connect(set_fullscreen)
 	game.settings_screen.reduce_motion_requested.connect(set_reduce_motion)
+	game.settings_screen.ui_scale_requested.connect(set_ui_scale)
 	game.settings_screen.share_requested.connect(func(value: bool) -> void: game.analytics.set_share(value))
 	game.settings_screen.binding_requested.connect(_rebind_key)
 	game.settings_screen.reset_keys_requested.connect(_reset_keys)

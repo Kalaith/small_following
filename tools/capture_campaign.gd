@@ -28,6 +28,7 @@ func run() -> void:
 	var bought: String = await _earn_and_purchase(main)
 	await _next_round_by_key(main)
 	await _resizing()
+	await _interface_size(main)
 	await _pope_ending(main)
 	await _return_after_ending(main)
 	main.queue_free()
@@ -177,6 +178,20 @@ func _resizing() -> void:
 		await runner.seconds(0.6)
 		await runner.shot("pass_resize_" + label)
 	_check(runner.root.size == Vector2i(1280, 800), "window resizes mid-round and back")
+
+
+## The Interface size setting at both ends, with settings open and in play.
+func _interface_size(main: Node) -> void:
+	for entry in [["largest", 1.5], ["smallest", 0.75]]:
+		main.settings_wiring.set_ui_scale(entry[1])
+		main.set_settings_visible(true)
+		await runner.seconds(0.4)
+		await runner.shot("pass_ui_scale_%s_settings" % entry[0])
+		main.set_settings_visible(false)
+		await runner.seconds(0.4)
+		await runner.shot("pass_ui_scale_%s_round" % entry[0])
+	_check(is_equal_approx(runner.root.content_scale_factor, 0.75) and is_equal_approx(float(main.settings.values.ui_scale), 0.75), "Interface size scales the picture and is kept in preferences")
+	main.settings_wiring.set_ui_scale(1.0)
 
 
 ## A full build with the King's approval, as the capture tour stages it.

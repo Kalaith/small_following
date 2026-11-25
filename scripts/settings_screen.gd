@@ -9,6 +9,7 @@ signal voice_mute_requested
 signal fullscreen_requested(value: bool)
 signal reduce_motion_requested(value: bool)
 signal share_requested(value: bool)
+signal ui_scale_requested(value: float)
 signal binding_requested(action: String, slot: int, code: int)
 signal reset_keys_requested
 signal pad_binding_requested(action: String, button: int)
@@ -39,6 +40,8 @@ var speech_button: CheckButton
 var fullscreen_button: CheckButton
 var motion_button: CheckButton
 var share_button: CheckButton
+var ui_scale_slider: HSlider
+var ui_scale_label: Label
 var close_button: Button
 var exit_button: Button
 var notice: Label
@@ -144,6 +147,7 @@ func _ready() -> void:
 	rows.add_child(speech_button)
 	rows.add_child(HSeparator.new())
 	rows.add_child(_label("Display", 20, Color("d7b9ff")))
+	rows.add_child(_ui_scale_row())
 	fullscreen_button = _toggle("Fullscreen   ·   F11")
 	fullscreen_button.toggled.connect(func(value: bool) -> void: fullscreen_requested.emit(value))
 	rows.add_child(fullscreen_button)
@@ -239,7 +243,9 @@ func _layout() -> void:
 	panel.position = (size - panel.size) * 0.5
 
 
-func refresh(audio: GameAudio, fullscreen: bool, message: String, reduce_motion: bool = false, share: bool = true) -> void:
+func refresh(audio: GameAudio, fullscreen: bool, message: String, reduce_motion: bool = false, share: bool = true, ui_scale: float = 1.0) -> void:
+	ui_scale_slider.set_value_no_signal(ui_scale * 100.0)
+	ui_scale_label.text = "%d%%" % roundi(ui_scale * 100.0)
 	for channel in sliders:
 		sliders[channel].set_value_no_signal(audio.volumes[channel] * 100.0)
 		percentages[channel].text = "%d%%" % roundi(audio.volumes[channel] * 100.0)
@@ -254,6 +260,37 @@ func refresh(audio: GameAudio, fullscreen: bool, message: String, reduce_motion:
 	# Saving is automatic; main passes only a failure that needs the player's attention.
 	notice.text = message
 	notice.visible = not message.is_empty()
+
+
+## Interface size, applied when the slider is let go so the page does not
+## rescale under the pointer mid-drag.
+func _ui_scale_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var label := _label("Interface size", 17)
+	label.custom_minimum_size.x = 168
+	row.add_child(label)
+	ui_scale_slider = HSlider.new()
+	ui_scale_slider.min_value = SettingsStore.UI_SCALE_RANGE.x * 100.0
+	ui_scale_slider.max_value = SettingsStore.UI_SCALE_RANGE.y * 100.0
+	ui_scale_slider.step = 5
+	ui_scale_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui_scale_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ui_scale_slider.custom_minimum_size = Vector2(140, 56)
+	ui_scale_slider.focus_mode = Control.FOCUS_ALL
+	ui_scale_slider.add_theme_stylebox_override("focus", _focus_box(6))
+	ui_scale_slider.value_changed.connect(func(value: float) -> void: ui_scale_label.text = "%d%%" % roundi(value))
+	ui_scale_slider.drag_ended.connect(func(_changed: bool) -> void: ui_scale_requested.emit(ui_scale_slider.value / 100.0))
+	# Keys and pad step the slider without a drag; apply those at once.
+	ui_scale_slider.gui_input.connect(func(event: InputEvent) -> void:
+		if not (event is InputEventMouse) and event.is_pressed():
+			ui_scale_requested.emit.call_deferred(ui_scale_slider.value / 100.0))
+	row.add_child(ui_scale_slider)
+	ui_scale_label = _label("100%", 16, Color("d7b9ff"))
+	ui_scale_label.custom_minimum_size.x = 48
+	ui_scale_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(ui_scale_label)
+	return row
 
 
 func _build_key_mapping() -> void:
