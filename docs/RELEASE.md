@@ -5,14 +5,14 @@ still supply. Store copy is in `docs/STORE.md`.
 
 ## Release build (25 November 2026)
 
-- Commit: `09f0899a43aca803fb573ebfd1de0766d7041e93` (clean tree).
+- Commit: `636d5f1117f87d8af7596a8dda8f91d49729c2e2` (clean tree).
 - Command: `.\publish.ps1 -BuildOnly` with the standard Godot 4.7.2 console
   editor (`C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe`).
-- Output: `builds/publish/722bb9fec7f643cca149d96ce5becd75/` (Git-ignored),
+- Output: `builds/publish/79e7e5ab28b247c1b530b6d6553efa39/` (Git-ignored),
   holding `windows/SmallFollowing.exe`, `small_following_windows.zip`, `web/`
   and `manifest.json` (SHA-256 of every file).
 - Windows ZIP SHA-256:
-  `666B83BFFCD70C8C815AA629D02ED2E102F9D178F2CF9AECED7C10E68F6B22B6`.
+  `F92E92D8890DDAD6EFDFF28C54106EFC98239FFAB0D1EC5E8B0F961143B5C7C3`.
 - The executable reports version 1.0.0.0, product "Small Following", company
   "WebHatchery", copyright "© 2026 WebHatchery", and the hooded-cultist icon
   (`assets/icon.ico`, rendered from `assets/icon.svg`). The version comes from
@@ -69,7 +69,9 @@ this suggests the Pope may not be winnable as tuned.
 Browser pass: the web build from the release commit, served locally, in
 Chrome: title, Play, tap-to-walk, Wellside neighbours recruited, round end and
 the ritual circle all worked; the console showed only the engine's start lines
-and "starter scene ready", no warnings or errors. Note: analytics is on in a
+and "starter scene ready", no warnings or errors. Repeated on the final
+build in a full-width 1920x911 Chrome window: the 1920-wide layout fills the
+window with no side bars, and Bramblewick stays inside its edges. Note: analytics is on in a
 normal browser run, so that round was reported anonymously to the live portal.
 
 Not exercised by an agent: real game pads and keyboards, audio and its mix,
