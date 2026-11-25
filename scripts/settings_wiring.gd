@@ -1,11 +1,9 @@
 extends Node
-## Preferences behind the settings screen: its signals, the debounced save,
-## key and gamepad rebinding, fullscreen and reduced motion.
+## Preferences behind the settings screen: what each change does (audio,
+## fullscreen, reduced motion, interface size, sharing), and the debounced save
+## for changes made outside the page (M, V, F11).
 const SettingsScreen = preload("res://scripts/settings_screen.gd")
 const VillageHud = preload("res://scripts/village_hud.gd")
-const Keys = preload("res://addons/hatchery/input/key_bindings.gd")
-const Pad = preload("res://addons/hatchery/input/pad_bindings.gd")
-const SettingsStore = preload("res://scripts/settings_store.gd")
 const DonationPopup = preload("res://scripts/donation_popup.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
 
@@ -66,9 +64,7 @@ func save_now() -> void:
 
 
 func refresh() -> void:
-	game.settings_screen.refresh(game.game_audio, is_fullscreen(), game.settings.last_error, game.settings.values.reduce_motion, bool(game.settings.values.get("share_play_data", true)), float(game.settings.values.get("ui_scale", 1.0)))
-	game.settings_screen.refresh_bindings(game.settings.key_bindings)
-	game.settings_screen.refresh_pad(game.settings.pad_bindings)
+	game.settings_screen.refresh()
 
 
 func build() -> void:
@@ -95,59 +91,37 @@ func build() -> void:
 	game.settings_button.offset_bottom = VillageHud.HUD_MARGIN + VillageHud.SETTINGS_SIZE
 	game.settings_button.pressed.connect(game.set_settings_visible.bind(true))
 	game.settings_screen = SettingsScreen.new()
+	game.settings_screen.store = game.settings
 	canvas.add_child(game.settings_screen)
 	for state in ["normal", "hover", "pressed"]:
 		game.settings_button.add_theme_stylebox_override(state, game.settings_screen.close_button.get_theme_stylebox(state))
 	game.settings_screen.close_requested.connect(game.set_settings_visible.bind(false))
 	game.settings_screen.exit_requested.connect(game.exit_game)
 	game.settings_screen.title_requested.connect(game.show_title)
-	game.settings_screen.volume_changed.connect(game.game_audio.set_volume)
-	game.settings_screen.mute_requested.connect(game.game_audio.toggle_mute)
-	game.settings_screen.voice_mute_requested.connect(game.game_audio.toggle_voice)
-	game.settings_screen.fullscreen_requested.connect(set_fullscreen)
-	game.settings_screen.reduce_motion_requested.connect(set_reduce_motion)
-	game.settings_screen.ui_scale_requested.connect(set_ui_scale)
-	game.settings_screen.share_requested.connect(func(value: bool) -> void: game.analytics.set_share(value))
-	game.settings_screen.binding_requested.connect(_rebind_key)
-	game.settings_screen.reset_keys_requested.connect(_reset_keys)
-	game.settings_screen.pad_binding_requested.connect(_rebind_pad)
-	game.settings_screen.reset_pad_requested.connect(_reset_pad)
+	game.settings_screen.applied.connect(_applied)
 	refresh()
 
 
-func _rebind_key(action: String, slot: int, code: int) -> void:
-	var error: String = game.settings.rebind(action, slot, code)
-	if not error.is_empty():
-		game.settings_screen.binding_message.text = game.settings.describe_binding_error(error)
-		return
-	game.settings_screen.cancel_capture()
-	game.settings_screen.binding_message.text = "%s: %s" % [SettingsStore.KEY_ACTIONS[action], Keys.key_name(code)]
-	_keys_changed()
-
-
-func _reset_keys() -> void:
-	game.settings.reset_keys()
-	game.settings_screen.binding_message.text = "Default keys restored."
-	_keys_changed()
-
-
-func _rebind_pad(action: String, button: int) -> void:
-	var error: String = game.settings.rebind_pad(action, button)
-	if not error.is_empty():
-		game.settings_screen.binding_message.text = game.settings.describe_binding_error(error)
-		return
-	game.settings_screen.cancel_capture()
-	game.settings_screen.binding_message.text = "%s: %s" % [SettingsStore.PAD_ACTIONS[action], Pad.button_name(button)]
-	_keys_changed()
-
-
-func _reset_pad() -> void:
-	game.settings.reset_pad()
-	game.settings_screen.binding_message.text = "Default gamepad buttons restored."
-	_keys_changed()
-
-
-func _keys_changed() -> void:
-	queue_save()
-	game.ritual_screen.update_state(game.round_recruits)
-	game._update_hud()
+## The page has stored and saved `key`; carry it to the game. "" is a key or
+## pad binding.
+func _applied(key: String) -> void:
+	var values: Dictionary = game.settings.values
+	match key:
+		"master", "music", "footsteps", "speech", "muted", "voice_muted":
+			game.game_audio.apply_preferences(values)
+			if game.game_audio.muted:
+				game.game_audio.reset_motion()
+			if game.game_audio.muted or game.game_audio.voice_muted:
+				game.game_audio.stop_speech()
+		"fullscreen":
+			set_fullscreen(bool(values.fullscreen))
+		"reduce_motion":
+			set_reduce_motion(bool(values.reduce_motion))
+		"ui_scale":
+			Display.set_ui_scale(game.get_tree(), float(values.ui_scale))
+			game.area.fit_camera()
+		"share_play_data":
+			game.analytics.set_share(bool(values.share_play_data))
+		"":
+			game.ritual_screen.update_state(game.round_recruits)
+			game._update_hud()

@@ -328,14 +328,9 @@ func _process(delta: float) -> void:
 	if DisplayServer.get_name() != "headless" and settings.values.fullscreen != settings_wiring.is_fullscreen():
 		settings.values.fullscreen = settings_wiring.is_fullscreen()
 		settings_wiring.queue_save()
-	if settings_screen.visible:
-		settings_wiring.refresh()
 
 
 func _input(event: InputEvent) -> void:
-	if settings_screen.visible and settings_screen.capture_key(event):
-		get_viewport().set_input_as_handled()
-		return
 	if event.is_echo():
 		return
 	if title_active and not settings_screen.visible:
