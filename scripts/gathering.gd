@@ -8,6 +8,7 @@ const LISTENER_COUNT: int = 5
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const SpeechCap = preload("res://scripts/speech_cap.gd")
 const ArgumentBadge = preload("res://scripts/argument_badge.gd")
 const Listener = preload("res://scripts/listener.gd")
 ## Rosecourt and abbey guests; their huddles carry no text over their heads.
@@ -32,8 +33,6 @@ var _market_progression: Progression = null
 var court: Node2D = null
 ## The abbey's procession: every guest won walks to the Pope and pleads.
 var procession: Node2D = null
-## Speech beyond twenty phrases a second counts as heavier phrases (Rosecourt, the abbey).
-var burst_speech: bool = false
 
 var group_name: String = "Neighbours"
 ## Village-type crowds and lone wanderers carry no name or hint overhead; the
@@ -153,10 +152,9 @@ func tick_persuasion(delta: float, phrase_interval: float, conviction: float, in
 	_unattended = 0.0
 	if court != null:
 		court.reveal(self)
-	last_phrase_interval = maxf(phrase_interval, 0.05)
-	# The rhythm never passes twenty phrases a second. At Rosecourt speech beyond
-	# it still counts: each phrase carries the conviction of the ones it stands for.
-	var burst: float = last_phrase_interval / phrase_interval if burst_speech and phrase_interval > 0.0 else 1.0
+	# The one speech cap: speech beyond it makes each phrase heavier (SpeechCap).
+	last_phrase_interval = SpeechCap.interval(phrase_interval)
+	var burst: float = SpeechCap.weight(phrase_interval)
 	phrase_elapsed += maxf(delta, 0.0)
 	var heard: bool = hears(interest) and (still or not still_only)
 	set_deaf(not heard)

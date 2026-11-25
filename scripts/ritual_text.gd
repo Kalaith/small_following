@@ -3,6 +3,7 @@ extends RefCounted
 
 const Progression = preload("res://scripts/progression.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const SpeechCap = preload("res://scripts/speech_cap.gd")
 const RoseText = preload("res://scripts/ritual_rose_text.gd")
 const AbbeyText = preload("res://scripts/ritual_abbey_text.gd")
 const BRANCH_NAMES: Dictionary = {"talk": "THE VOICE", "persuade": "THE CONVICTION", "run": "THE PILGRIM", "gather": "THE VILLAGE", "helper": "THE COMPANION", "merchant": "THE MERCHANT", "trial": "THE TRIALS", "faith": "THE FAITH", "market_run": "THE MARKET ROUTES", "market_talk": "THE MARKET VOICE", "market_persuade": "THE COMMON CAUSE", "market_guild": "THE GUILD", "market_patron": "THE PATRONS", "market_follower": "THE FOLLOWERS", "fair_show": "THE SHOWMANSHIP", "fair_stage": "THE STAGECRAFT", "fair_captivate": "THE CAPTIVATION", "fair_follower": "THE FAIR FOLLOWERS", "fair_steal": "THE SHOWSTOPPER", "fair_run": "THE FAIRGROUND PATHS", "fair_talk": "THE PATTER", "fair_persuade": "THE SPELLBINDING", "uni_book": "THE COMMONPLACE BOOK", "uni_mastery": "THE MASTERY", "uni_assistant": "THE TEACHING ASSISTANT", "uni_run": "THE CLOISTERS", "uni_talk": "THE CADENCE", "uni_persuade": "THE LEARNED CREED", "rose_talk": "THE SMALL TALK", "rose_wide": "THE WIDE CIRCLES", "rose_persuade": "THE COURT MANNERS", "rose_linger": "THE LINGERING WHISPERS", "rose_run": "THE GARDEN STROLL", "rose_trusted": "THE TRUSTED NAME", "abbey_talk": "THE PLAINSONG", "abbey_plea": "THE ADVOCATES", "abbey_persuade": "THE HOLY RESOLVE", "abbey_follower": "THE COMPANY", "abbey_run": "THE PILGRIM'S ROAD", "abbey_alms": "THE ALMS BOX"}
@@ -113,7 +114,7 @@ static func fair_effect_text(progression: Progression, by_id: Dictionary, id: St
 			"fair_crowd_radius_add":
 				lines.append(_pair("Show crowd reach bonus (px)", progression.fair_crowd_radius_bonus(), step, "+%d"))
 			"speech_speed_add":
-				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f"))
+				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f") + SpeechCap.preview_note(float(current.get("speech_frequency", 0.0)), step))
 			"conviction_add":
 				lines.append(_pair("Conviction / phrase", float(current.get("conviction", 0.0)), step, "%.2f"))
 			"run_speed_add":
@@ -145,7 +146,7 @@ static func uni_effect_text(progression: Progression, by_id: Dictionary, id: Str
 				var base: float = 1.0 / Balance.number(teal + "phrase_seconds")
 				lines.append(_pair("Assistant / phrases per second", base * (1.0 + progression.uni_helper_speed_bonus()), base * step, "%.2f"))
 			"speech_speed_add":
-				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f"))
+				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f") + SpeechCap.preview_note(float(current.get("speech_frequency", 0.0)), step))
 			"conviction_add":
 				lines.append(_pair("Conviction / phrase", float(current.get("conviction", 0.0)), step, "%.2f"))
 			"run_speed_add":

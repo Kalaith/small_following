@@ -9,6 +9,7 @@ const TURN := Vector2(1000, 630)
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const SpeechCap = preload("res://scripts/speech_cap.gd")
 
 
 ## The four opponents in order; thresholds, habits and rewards are balance data.
@@ -59,7 +60,9 @@ func advance_arrival(delta: float) -> float:
 
 
 func advance_speech(delta: float, in_range: bool, interval: float, conviction: float) -> void:
-	interval = maxf(0.05, interval)
+	# The one speech cap, as everywhere; faster speech makes each phrase heavier.
+	var burst: float = SpeechCap.weight(interval)
+	interval = SpeechCap.interval(interval)
 	delta = maxf(0.0, delta)
 	listening = in_range and arrived and not defeated
 	if not arrived or defeated:
@@ -74,7 +77,7 @@ func advance_speech(delta: float, in_range: bool, interval: float, conviction: f
 			if rebuttals_left > 0:
 				rebuttals_left -= 1
 			else:
-				progress = minf(float(profiles()[stage].conviction), progress + maxf(0.0, conviction))
+				progress = minf(float(profiles()[stage].conviction), progress + maxf(0.0, conviction) * burst)
 				if progress >= float(profiles()[stage].conviction):
 					defeated = true
 					convinced.emit(stage)

@@ -10,6 +10,7 @@ signal convinced
 signal phrase_spoken
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const SpeechCap = preload("res://scripts/speech_cap.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
@@ -72,9 +73,9 @@ func advance(delta: float, in_range: bool, interval: float, phrase_conviction: f
 		phrase_elapsed = 0.0
 		queue_redraw()
 		return
-	# Twenty phrases a second at most, as everywhere; faster speech makes each heavier.
-	var burst: float = 0.05 / interval if interval > 0.0 and interval < 0.05 else 1.0
-	interval = maxf(0.05, interval)
+	# The one speech cap, as everywhere; faster speech makes each phrase heavier.
+	var burst: float = SpeechCap.weight(interval)
+	interval = SpeechCap.interval(interval)
 	phrase_elapsed += delta
 	while phrase_elapsed + TIME_EPSILON >= interval and not defeated:
 		phrase_elapsed = maxf(0.0, phrase_elapsed - interval)

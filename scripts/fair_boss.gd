@@ -8,6 +8,7 @@ signal convinced(stage: int)
 signal phrase_spoken
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const SpeechCap = preload("res://scripts/speech_cap.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
@@ -113,7 +114,9 @@ func advance(delta: float, in_range: bool, interval: float, conviction: float, i
 		progress = maxf(0.0, progress - float(profile().drain) * drain_multiplier * delta)
 	if in_range:
 		_unattended = 0.0
-		interval = maxf(0.05, interval)
+		# The one speech cap, as everywhere; faster speech makes each phrase heavier.
+		var burst: float = SpeechCap.weight(interval)
+		interval = SpeechCap.interval(interval)
 		phrase_elapsed += delta
 		while phrase_elapsed + TIME_EPSILON >= interval and not defeated:
 			phrase_elapsed = maxf(0.0, phrase_elapsed - interval)
@@ -123,7 +126,7 @@ func advance(delta: float, in_range: bool, interval: float, conviction: float, i
 			if rebuttals_left > 0:
 				rebuttals_left -= 1
 				continue
-			progress = minf(float(profile().conviction), progress + maxf(0.0, conviction))
+			progress = minf(float(profile().conviction), progress + maxf(0.0, conviction) * burst)
 			if progress >= float(profile().conviction):
 				defeated = true
 				convinced.emit(stage)

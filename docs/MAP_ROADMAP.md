@@ -44,7 +44,7 @@ Shared rules for every new map:
 - **Access.** A map opens from the previous map's completed circle. The
   password list shows every implemented area.
 
-Open question for the user: every gathering and boss caps speech at 20
-phrases a second. Rosecourt alone turns speech above the cap into heavier
-phrases; earlier maps keep the plain cap, so Quillmoor's last talk ranks
-are still partly clipped.
+Speech cap (every map): no gathering or boss hears more than
+`round.max_phrases_per_second` phrases a second (`data/balance.json`); speech
+beyond it turns into heavier phrases (`scripts/speech_cap.gd`), so no talking
+rank is wasted anywhere.

@@ -3,6 +3,7 @@ extends RefCounted
 ## and, before the rank is bought, the value it would reach.
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const SpeechCap = preload("res://scripts/speech_cap.gd")
 const AbbeyRules = preload("res://scripts/abbey_rules.gd")
 
 
@@ -15,7 +16,7 @@ static func effect_text(progression: RefCounted, by_id: Dictionary, id: String, 
 		var step: float = float(next_effect.get(key, 0.0))
 		match key:
 			"speech_speed_add":
-				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f"))
+				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f") + SpeechCap.preview_note(float(current.get("speech_frequency", 0.0)), step))
 			"conviction_add":
 				lines.append(_pair("Conviction / phrase", float(current.get("conviction", 0.0)), step, "%.2f"))
 			"run_speed_add":

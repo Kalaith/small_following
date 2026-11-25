@@ -6,7 +6,8 @@
     "dash_multiplier": 3.0,
     "dash_seconds": 0.18,
     "dash_cooldown": 1.5,
-    "speaking_radius": 105.0
+    "speaking_radius": 105.0,
+    "max_phrases_per_second": 20.0
   },
   "village": {
     "listener": {"conviction": 3.0, "donation": 3},

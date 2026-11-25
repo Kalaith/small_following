@@ -227,7 +227,6 @@ func _new_rose_group(entry: Dictionary, coat_offset: int = 0) -> Node2D:
 	gathering.position = Balance.vec(entry.at) if entry.has("at") else Vector2.ZERO
 	gathering.coat_offset = coat_offset
 	gathering.spread = Rosecourt.HUDDLE
-	gathering.burst_speech = true
 	gathering.zone = String(entry.get("zone", ""))
 	gathering.listener_profiles.assign(Rosecourt.profiles(entry.people))
 	# No text over the garden's guests: rings, bars and icons only; the HUD explains.
@@ -246,7 +245,6 @@ func _new_abbey_group(entry: Dictionary, coat_offset: int = 0) -> Node2D:
 	gathering.position = Balance.vec(entry.at) if entry.has("at") else Vector2.ZERO
 	gathering.coat_offset = coat_offset
 	gathering.spread = Abbey.HUDDLE
-	gathering.burst_speech = true
 	gathering.zone = String(entry.get("zone", ""))
 	gathering.listener_profiles.assign(Abbey.profiles(entry.people))
 	gathering.procession = game.abbey_procession
