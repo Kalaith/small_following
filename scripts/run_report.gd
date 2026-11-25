@@ -9,14 +9,18 @@ extends RefCounted
 const ROUNDS: Array[int] = [3, 5, 10, 20]
 
 
-## Sent when a round begins: its number, area and every upgrade's rank.
+## Sent when a round begins: its number, area and the ranks bought in this
+## area's circle (all six circles together pass the portal's 160-key limit, so
+## a late-game report would be dropped); `upgrades` counts every bought upgrade.
 static func started(progression: RefCounted) -> Dictionary:
 	var ranks: Dictionary = {}
-	for id in progression.purchased:
-		ranks[str(id)] = int(progression.purchased[id])
+	for entry in progression.catalog_for_area(str(progression.active_area)):
+		var id: String = str(entry.id)
+		if int(progression.purchased.get(id, 0)) > 0:
+			ranks[id] = int(progression.purchased[id])
 	return {
 		"area": str(progression.active_area), "round": int(progression.round_number),
-		"upgrade_ranks": ranks, "upgrades": ranks.size(), "coins": int(progression.coins),
+		"upgrade_ranks": ranks, "upgrades": progression.purchased.size(), "coins": int(progression.coins),
 		"followers_total": int(progression.total_recruits),
 	}
 
