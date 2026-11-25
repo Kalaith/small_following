@@ -85,10 +85,11 @@ stages most of these):
   rebindable in Settings.
 - Reduce motion setting (still payouts, no cloak flutter).
 - Music and speech murmurs can be muted (M mutes all audio, V mutes speech).
+- Interface size setting (75% to 150%).
 - Full screen toggle (F11) and a resizable window.
 - No reaction-time requirement beyond walking to a crowd; rounds can be
   repeated without losing progress.
-- Not yet available: a text or interface size setting, colour-blind check of
+- Not yet available: colour-blind check of
   the conviction rings and icons, subtitles (speech is wordless murmurs).
 
 ## Metadata blanks (owner)

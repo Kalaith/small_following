@@ -5,14 +5,14 @@ still supply. Store copy is in `docs/STORE.md`.
 
 ## Release build (25 November 2026)
 
-- Commit: `636d5f1117f87d8af7596a8dda8f91d49729c2e2` (clean tree).
+- Commit: `2a8c49f5573ab0b30ca75d9fa44667846ffbfd57` (clean tree).
 - Command: `.\publish.ps1 -BuildOnly` with the standard Godot 4.7.2 console
   editor (`C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe`).
-- Output: `builds/publish/79e7e5ab28b247c1b530b6d6553efa39/` (Git-ignored),
+- Output: `builds/publish/bca2cd38beb94d7ea01a998cf5431fce/` (Git-ignored),
   holding `windows/SmallFollowing.exe`, `small_following_windows.zip`, `web/`
   and `manifest.json` (SHA-256 of every file).
 - Windows ZIP SHA-256:
-  `F92E92D8890DDAD6EFDFF28C54106EFC98239FFAB0D1EC5E8B0F961143B5C7C3`.
+  `8E13E20169660B4527ECF9973C7B6FF0E5FEAB67DC6AE7D12E7124094E1B9E67`.
 - The executable reports version 1.0.0.0, product "Small Following", company
   "WebHatchery", copyright "© 2026 WebHatchery", and the hooded-cultist icon
   (`assets/icon.ico`, rendered from `assets/icon.svg`). The version comes from
@@ -58,6 +58,8 @@ Exercised, and passing:
   win through the real path (convinced, roster, ending) shows the ending;
   Enter closes it and play goes on after it.
 - A damaged save loads its backup and keeps the purchase.
+- Interface size at 150% and 75%, in play and with Settings open
+  (`docs/verification/pass_ui_scale_*.png`); it is kept in preferences.
 
 Not passing, reported for the owner's retune of the Pope: with every rank
 bought, a script that teleports to the nearest unwon crowd and to the Pope when
@@ -71,7 +73,9 @@ Chrome: title, Play, tap-to-walk, Wellside neighbours recruited, round end and
 the ritual circle all worked; the console showed only the engine's start lines
 and "starter scene ready", no warnings or errors. Repeated on the final
 build in a full-width 1920x911 Chrome window: the 1920-wide layout fills the
-window with no side bars, and Bramblewick stays inside its edges. Note: analytics is on in a
+window with no side bars, and Bramblewick stays inside its edges. Played
+again in a 1280x720 frame: title, a round and the ritual circle all fit, with
+no console errors. Note: analytics is on in a
 normal browser run, so that round was reported anonymously to the live portal.
 
 Not exercised by an agent: real game pads and keyboards, audio and its mix,

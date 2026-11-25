@@ -18,18 +18,7 @@ pass is the capture tour's `-- --campaign` mode.
 
 ## Open
 
-- [ ] **Interface size setting.** There is none. The layout already follows
-  the window (`ScreenFit` in `main.gd`); a size slider would set
-  `content_scale_factor` through the toolkit's `Display.set_ui_scale`, saved
-  in `scripts/settings_store.gd` and shown in the settings screen's Display
-  section. Capture settings, HUD and ritual at the largest and smallest
-  value and look.
-- [ ] **Browser at a small window.** Play the web build in Chrome at about
-  1280x720 (the Godot captures at that size look right; the browser was only
-  played full width).
-- [ ] **Credits panel sizing.** The toolkit's `ui/credits_page.gd` sizes its
-  panel from the viewport once in `_ready`, so a resize while Credits is
-  open keeps the old size. Fix in `../godot_toolkit` (follow `resized`).
+Nothing an agent can do alone is open. See the owner items above.
 
 ## Rules that still hold
 
