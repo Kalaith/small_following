@@ -1,7 +1,7 @@
 {
   "slug": "small_following",
   "display_name": "Small Following",
-  "description": "A Godot incremental game where you play a robed cultist, visit gatherings, speak, and recruit listeners.",
+  "description": "An incremental story game: a small robed cultist talks crowds into a following across six places, from Bramblewick village to the Royal court, then leads everyone won up to the hilltop abbey to win over the Pope.",
   "godot_version": "4.7.2",
   "itch_target": "kalaith/small-following",
   "itch_channels": { "html5": "html5", "windows": "windows" }
