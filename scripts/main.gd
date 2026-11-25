@@ -26,6 +26,7 @@ const HelperCrew = preload("res://scripts/helper_crew.gd")
 const BossRoster = preload("res://scripts/boss_roster.gd")
 const SettingsWiring = preload("res://scripts/settings_wiring.gd")
 const AnalyticsWiring = preload("res://scripts/analytics_wiring.gd")
+const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 const START_POSITION := Vector2(780, 680)
 ## Gatherings, merchants, opponents' villagers and the round length are balance
 ## data in data/balance.json; Bramblewick crowds are small huddles of three or
@@ -107,6 +108,9 @@ var village_input: Node
 
 
 func _ready() -> void:
+	# A 1920x1080 layout: bigger windows show more room, not bigger text.
+	ScreenFit.watch(get_tree().root)
+	get_viewport().size_changed.connect(func() -> void: area.fit_camera())
 	area = AreaBuilder.new(self)
 	crew = HelperCrew.new(self)
 	bosses = BossRoster.new(self)

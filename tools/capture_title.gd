@@ -8,7 +8,7 @@ const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 
 
 func window_size() -> Vector2i:
-	return Vector2i(1280, 800)
+	return Vector2i(1600, 900)
 
 
 func label() -> String:

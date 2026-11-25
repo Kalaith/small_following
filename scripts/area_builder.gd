@@ -316,6 +316,18 @@ func _apply_world_size(size: Vector2) -> void:
 	var camera: Camera2D = game.player.get_node("Camera2D")
 	camera.limit_right = int(size.x)
 	camera.limit_bottom = int(size.y)
+	fit_camera()
+
+
+## A wide layout shows more of each place, but never past its edges: the camera
+## zooms in only as far as the visible rect needs to stay inside the map.
+func fit_camera() -> void:
+	if game.world_size.x <= 0.0 or game.world_size.y <= 0.0:
+		return
+	var camera: Camera2D = game.player.get_node("Camera2D")
+	var visible: Vector2 = game.get_viewport().get_visible_rect().size
+	var fit: float = maxf(1.0, maxf(visible.x / game.world_size.x, visible.y / game.world_size.y))
+	camera.zoom = Vector2(fit, fit)
 
 
 func _village_props() -> Array[Node]:
