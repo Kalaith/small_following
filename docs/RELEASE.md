@@ -68,6 +68,45 @@ his ears open raised 14 to 17 of the 19 advocates he needs and moved him only
 rounds. In the pass the win was then staged. A human route may do better, but
 this suggests the Pope may not be winnable as tuned.
 
+### The abbey's ceiling in one round (measured 26 November 2026)
+
+Measurement only; no tuning changed. Numbers come from the game's own
+`Progression` with every rank bought and the King's approval, and from
+`data/balance.json` (`abbey`):
+
+- The Pope is rebuilt every round (`boss_roster.gd` `reset`), so his 700,000
+  conviction must fall within one 30-second round.
+- Full build: the cultist speaks 263.8 conviction a phrase at a requested
+  0.0155 s (spoken at the 20-a-second cap, each phrase weighted x3.23), so
+  17,052 a second. The five abbey helpers add 7,632 a second (moss 2,016,
+  white 1,848, amber 1,714, purple 1,386, teal 668). Advocates plead x3
+  (Voices at His Feet) and walk x1.5 (285 px/s). He needs 19 advocates
+  standing before he hears the cultist (22 less Open Doors).
+- The abbey holds 34 people (12 pilgrims at 22,000 conviction, 14 brothers
+  at 36,000, 5 elders at 65,000, 3 cardinals at 110,000): 1,423,000 in all,
+  against a conversion budget of 740,500 a round even if nobody ever walks.
+- Optimistic model: the cultist and helpers convert with no travel and no
+  wasted phrase, everyone converted walks a straight line to the throne, and
+  once 19 stand the cultist preaches to the Pope for the rest of the round
+  while the helpers keep converting. Every mix of the first 19 was tried; the
+  best converts the 12 pilgrims and 7 brothers first.
+  - With straight-line walking: 19 stand at 24.9 s, and the Pope reaches
+    212,000 (30% of 700,000).
+  - Even with instant arrival: 19 stand at 20.9 s, and he reaches 297,000
+    (42%).
+  - Not even reachable in principle: every one of the 34 pleading from the
+    first second (712,800) plus 30 s of preaching (511,600) would pass
+    700,000, but converting them costs 1,423,000 against the 740,500 budget.
+- The capture's 76,000 to 87,000 a round sits well under this ceiling (the
+  script loses time travelling and waiting for advocates to walk), but the
+  ceiling itself is far short.
+
+Verdict: as tuned, the Pope cannot be won in a round; the target is
+mathematically unreachable, not merely unproven. A route only becomes
+possible if his conviction falls to roughly 210,000 or less, or his progress
+carries between rounds, or the round grows several times longer. Which lever
+to pull is the owner's retune.
+
 Browser pass: the web build from the release commit, served locally, in
 Chrome: title, Play, tap-to-walk, Wellside neighbours recruited, round end and
 the ritual circle all worked; the console showed only the engine's start lines

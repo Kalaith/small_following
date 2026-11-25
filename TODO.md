@@ -8,13 +8,6 @@ and the project's restriction on new tests, scripts and fixtures.
 
 ## Next agent tasks for Steam
 
-- [ ] Calculate what the abbey allows in one round. From the live abbey data,
-  `scripts/pope.gd` and procession rules, derive an optimistic ceiling on advocates and
-  conviction with all ranks bought. Account for arrival time, plea rate and direct
-  preaching once the Pope listens. Compare it to the existing campaign capture in
-  `docs/RELEASE.md`. State whether the target is mathematically unreachable or the route
-  is still unproven. Keep this pass to measurement.
-
 - [ ] Verify the candidate survives moving the install. Extract the Windows ZIP identified
   in `docs/RELEASE.md` into a clean folder and automate a round and a purchase through the
   executable, using a disposable profile with sharing off. Launch a second copy from a
