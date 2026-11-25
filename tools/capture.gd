@@ -2,11 +2,18 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## Screenshot tour of the main screens, saved flat to docs/verification/ (needs a window, not --headless):
 ##     Godot --path . --audio-driver Dummy --script res://tools/capture.gd
 ## Back up user://progression.json first: the tour starts a new game.
+##
+## With `-- --campaign` it instead plays the release pass from a fresh save to
+## the Pope's ending (tools/capture_campaign.gd) on its own save files.
 
 const MAIN: String = "res://scenes/main.tscn"
+const CampaignPass = preload("res://tools/capture_campaign.gd")
 
 
 func tour() -> void:
+	if "--campaign" in OS.get_cmdline_user_args():
+		await CampaignPass.new(self).run()
+		return
 	var main: Node = await open_scene(MAIN, 30)
 	main.progression.save_enabled = false
 	await shot("title")
