@@ -25,6 +25,13 @@ var fair_available: bool = false
 var university_available: bool = false
 var rosecourt_available: bool = false
 var abbey_available: bool = false
+## The game's own credit lines, shown above the engine's licences.
+const CREDIT_LINES: Array[String] = [
+	"A WebHatchery game, designed, written and built by Kalaith.",
+	"The music, footsteps and speech murmurs are original audio made for this game.",
+	"The title painting is original artwork made for this game.",
+	"Built on the WebHatchery Godot toolkit, the studio's own code. No third-party art, audio, fonts or libraries are bundled beyond the Godot Engine and the parts listed below.",
+]
 ## Whether a save holds anything a new game would discard; it asks first if so.
 var has_progress: bool = false
 var continue_button: Button
@@ -48,6 +55,7 @@ var _menu: VBoxContainer
 var _heading: Label
 var _subtitle: Label
 var _journey_label: Label
+var _version_label: Label
 
 
 func _ready() -> void:
@@ -137,6 +145,10 @@ func _build_controls() -> void:
 	_subtitle = _label("A little voice. A growing circle.", 20, LILAC)
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_subtitle)
+	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	_version_label = _label("v" + version if not version.is_empty() else "", 13, MUTED)
+	_version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_version_label)
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 14)
 	add_child(_menu)
@@ -171,7 +183,7 @@ func _build_controls() -> void:
 	settings.pressed.connect(func() -> void: settings_requested.emit())
 	_menu.add_child(settings)
 	var credits: Button = _button("Credits", false)
-	credits.pressed.connect(func() -> void: CreditsPage.open(self))
+	credits.pressed.connect(func() -> void: CreditsPage.open(self, null, CREDIT_LINES))
 	_menu.add_child(credits)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 10
@@ -274,4 +286,6 @@ func _layout() -> void:
 	_heading.size = Vector2(size.x * 0.55, 200)
 	_subtitle.position = Vector2(32, 290)
 	_subtitle.size = Vector2(size.x * 0.55, 36)
+	_version_label.size = Vector2(160, 20)
+	_version_label.position = size - Vector2(176, 30)
 	queue_redraw()

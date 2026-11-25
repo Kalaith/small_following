@@ -3,10 +3,12 @@ config_version=5
 
 [application]
 config/name="Small Following"
+config/version="1.0.0"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/description="Walk a small robed cultist from village to market, fair, university and royal garden, talk crowds into your following, and lead everyone you have won up the hill to plead with the Pope."
 config/icon="res://assets/icon.svg"
+config/windows_native_icon="res://assets/icon.ico"
 
 [promotion]
 background_capture_safe=true
