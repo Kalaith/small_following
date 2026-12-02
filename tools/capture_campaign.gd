@@ -6,6 +6,7 @@ extends RefCounted
 ## pad input go through Input.parse_input_event, so the real bindings are used.
 ## Not exercised: real devices, audio, feel, and hand play of the abbey.
 
+const InputFeed = preload("res://addons/hatchery/testing/input_feed.gd")
 const MAIN: String = "res://scenes/main.tscn"
 const SAVE: String = "user://campaign_pass_progression.json"
 const PREFS: String = "user://campaign_pass_settings.json"
@@ -69,53 +70,21 @@ func _fresh_save(main: Node) -> void:
 	_check(FileAccess.file_exists(SAVE), "a fresh save is written at once")
 
 
-func _press_key(code: Key, pressed: bool) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = code
-	event.keycode = code
-	event.pressed = pressed
-	Input.parse_input_event(event)
-
-
-func _pad_axis(axis: JoyAxis, value: float) -> void:
-	var event := InputEventJoypadMotion.new()
-	event.device = 0
-	event.axis = axis
-	event.axis_value = value
-	Input.parse_input_event(event)
-
-
-func _pad_button(button: JoyButton, pressed: bool) -> void:
-	var event := InputEventJoypadButton.new()
-	event.device = 0
-	event.button_index = button
-	event.pressed = pressed
-	Input.parse_input_event(event)
-
-
 func _keyboard(main: Node) -> void:
 	var start: Vector2 = main.player.global_position
-	_press_key(KEY_D, true)
-	await runner.seconds(0.5)
-	_press_key(KEY_D, false)
+	await InputFeed.hold_key(runner, KEY_D, 0.5)
 	var after_d: Vector2 = main.player.global_position
 	_check(after_d.x > start.x + 10.0, "keyboard D walks right (%.0f px)" % (after_d.x - start.x))
-	_press_key(KEY_UP, true)
-	await runner.seconds(0.5)
-	_press_key(KEY_UP, false)
+	await InputFeed.hold_key(runner, KEY_UP, 0.5)
 	_check(main.player.global_position.y < after_d.y - 20.0, "keyboard Up arrow walks up")
 
 
 func _pad(main: Node) -> void:
 	var start: Vector2 = main.player.global_position
-	_pad_axis(JOY_AXIS_LEFT_X, -1.0)
-	await runner.seconds(0.5)
-	_pad_axis(JOY_AXIS_LEFT_X, 0.0)
+	await InputFeed.stick(runner, JOY_AXIS_LEFT_X, -1.0, 0.5)
 	var after_left: Vector2 = main.player.global_position
 	_check(after_left.x < start.x - 20.0, "pad left stick walks left (%.0f px)" % (start.x - after_left.x))
-	_pad_axis(JOY_AXIS_LEFT_Y, 1.0)
-	await runner.seconds(0.5)
-	_pad_axis(JOY_AXIS_LEFT_Y, 0.0)
+	await InputFeed.stick(runner, JOY_AXIS_LEFT_Y, 1.0, 0.5)
 	_check(main.player.global_position.y > after_left.y + 20.0, "pad left stick walks down")
 
 
@@ -142,9 +111,7 @@ func _earn_and_purchase(main: Node) -> String:
 		return ""
 	var coins_before: int = main.progression.coins
 	main.ritual_screen.selected_id = cheapest
-	_press_key(KEY_U, true)
-	await runner.frames(3)
-	_press_key(KEY_U, false)
+	await InputFeed.press_key(runner, KEY_U, 3, 0)
 	await runner.frames(3)
 	if main.progression.rank(cheapest) == 0:
 		# The key press can miss a selection the screen has not refreshed yet.
@@ -157,16 +124,12 @@ func _earn_and_purchase(main: Node) -> String:
 
 
 func _next_round_by_key(main: Node) -> void:
-	_pad_button(JOY_BUTTON_A, true)
-	await runner.frames(3)
-	_pad_button(JOY_BUTTON_A, false)
+	await InputFeed.press_pad(runner, JOY_BUTTON_A, 3, 0)
 	await runner.seconds(0.3)
 	_check(main.round_active and main.progression.round_number == 2, "pad A starts round 2")
 	main.seconds_left = 0.0
 	await runner.seconds(0.3)
-	_press_key(KEY_ENTER, true)
-	await runner.frames(3)
-	_press_key(KEY_ENTER, false)
+	await InputFeed.press_key(runner, KEY_ENTER, 3, 0)
 	await runner.seconds(0.3)
 	_check(main.round_active and main.progression.round_number == 3, "Enter starts round 3")
 
@@ -240,9 +203,7 @@ func _pope_ending(main: Node) -> void:
 
 func _return_after_ending(main: Node) -> void:
 	var round_before: int = main.progression.round_number
-	_press_key(KEY_ENTER, true)
-	await runner.frames(3)
-	_press_key(KEY_ENTER, false)
+	await InputFeed.press_key(runner, KEY_ENTER, 3, 0)
 	await runner.seconds(0.3)
 	if main.ending_screen.visible:
 		main.ending_screen.close()
