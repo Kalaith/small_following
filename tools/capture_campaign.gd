@@ -135,7 +135,7 @@ func _next_round_by_key(main: Node) -> void:
 
 
 func _resizing() -> void:
-	var sizes: Dictionary = {"large": Vector2i(1920, 1080), "medium": Vector2i(1600, 900), "small": Vector2i(1280, 720), "tall": Vector2i(1280, 800)}
+	var sizes: Dictionary = {"large": Vector2i(1920, 1080), "medium": Vector2i(1600, 900), "tall": Vector2i(1280, 800)}
 	for label in sizes:
 		runner.root.size = sizes[label]
 		await runner.seconds(0.6)

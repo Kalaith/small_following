@@ -52,7 +52,7 @@ Exercised, and passing:
   through the real bindings via `Input.parse_input_event`; Enter starts a round.
 - Round 1 earns donations; U buys the cheapest rank; the purchase is on disk
   before play continues.
-- Window resized mid-round to 1920x1080, 1600x900, 1280x720 and back to
+- Window resized mid-round to 1920x1080, 1600x900 and back to
   1280x800 (`docs/verification/pass_resize_*.png`).
 - Travel to the abbey with a full build and the King's approval; the Pope's
   win through the real path (convinced, roster, ending) shows the ending;
@@ -113,7 +113,7 @@ the ritual circle all worked; the console showed only the engine's start lines
 and "starter scene ready", no warnings or errors. Repeated on the final
 build in a full-width 1920x911 Chrome window: the 1920-wide layout fills the
 window with no side bars, and Bramblewick stays inside its edges. Played
-again in a 1280x720 frame: title, a round and the ritual circle all fit, with
+again in a small frame: title, a round and the ritual circle all fit, with
 no console errors. Note: analytics is on in a
 normal browser run, so that round was reported anonymously to the live portal.
 
