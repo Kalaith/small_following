@@ -4,7 +4,7 @@ A little robed cultist recruits a village, one round at a time.
 
 - **Read first:** `README.md`, `docs/MAP_ROADMAP.md`.
 - **Look up when relevant:** `docs/PROJECT_NOTES.md` (invariants, layout, checks, analytics).
-- **Screen resolution:** 1920x1080, and readable down to 1280x720. Compatibility renderer.
+- **Screen resolution:** 1920x1080. Compatibility renderer.
 
 ## Shared WebHatchery Godot standards
 
