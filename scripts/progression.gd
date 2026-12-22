@@ -16,10 +16,6 @@ const UNI_AREA: String = "university"
 const UNI_BOSS_COUNT: int = 4
 const ROSE_AREA: String = "rosecourt"
 const ABBEY_AREA: String = "abbey"
-## Village nodes added after Bellmarket shipped. Saves validate earned market
-## access without them, so a player already there is not rejected; ordinary
-## travel still requires the whole current circle.
-const POST_MARKET_VILLAGE_IDS: Array[String] = ["beckon_1"]
 const EFFECT_KEYS: Array[String] = ["beckon_add", "opponent_follower_conviction_add", "village_helper_conviction_add", "village_helper_speed_add", "skeptic_conviction_add", "guard_conviction_add", "zealot_conviction_add", "priest_conviction_add", "merchant_conviction_add", "merchant_donation_add", "speech_speed_add", "conviction_add", "run_speed_add", "dash_unlock", "dash_recharge_add", "meadow_unlock", "east_unlock", "helper_unlock", "merchant_unlock", "encounter_unlock", "market_guild_unlock", "market_patron_unlock", "market_guild_donation_add", "market_patron_donation_add", "market_beckon_add", "market_wanderer_add", "market_helper_unlock", "market_teal_conviction_add", "market_amber_speed_add", "fair_interest_add", "fair_stage_bonus_add", "fair_stage_reach_add", "fair_drain_cut_add", "fair_barker_unlock", "fair_barker_speed_add", "fair_barker_cut_add", "fair_teal_interest_add", "fair_steal_window_add", "fair_crowd_radius_add", "uni_slot_add", "uni_academic_conviction_add", "uni_proof_conviction_add", "uni_evidence_conviction_add", "uni_scripture_conviction_add", "uni_eloquence_conviction_add", "uni_proof_donation_add", "uni_evidence_donation_add", "uni_scripture_donation_add", "uni_eloquence_donation_add", "uni_ta_conviction_add", "uni_ta_walk_add", "uni_ta_speed_add", "rose_head_start_add", "rose_noble_donation_add", "rose_reach_add", "rose_whisper_conviction_add", "rose_trusted_add", "rose_helper_conviction_add", "rose_helper_walk_add", "abbey_plea_add", "abbey_plea_walk_add", "abbey_heed_add", "abbey_helper_power_add", "abbey_helper_speed_add", "abbey_helper_walk_add", "abbey_donation_add"]
 ## The villagers who follow the Skeptic, Guard and Zealot once each is convinced.
 const OPPONENT_FOLLOWER_TYPES: Array[String] = ["doubter", "watch", "devotee"]
@@ -61,6 +57,9 @@ var _by_id: Dictionary = {}
 var active_area: String = "bramblewick"
 # Title-screen access is independent of earned ranks and completion.
 var level_select_unlocked: bool = false
+## How far along AREA_IDS the player has travelled: a road once open stays open,
+## even if a later version adds inscriptions to the circle before it.
+var furthest_area: int = 0
 var save_path: String = "user://progression.json"
 var last_error: String = ""
 var save_enabled: bool = true
@@ -92,14 +91,6 @@ func catalog_for_area(area_id: String) -> Array[Dictionary]:
 
 ## The town-debate encounters require their one unlocking upgrade, whichever
 ## stable ID currently carries the encounter_unlock effect in the catalog.
-func _encounter_unlock_id() -> String:
-	var definitions: Array[Dictionary] = all_catalog if not all_catalog.is_empty() else catalog
-	for entry in definitions:
-		if entry.get("effect", {}).has("encounter_unlock"):
-			return str(entry.id)
-	return ""
-
-
 func find_upgrade(id: String) -> Dictionary:
 	return _by_id.get(id, {})
 
@@ -598,7 +589,7 @@ func is_area_unlocked(area_id: String) -> bool:
 	if not area_id in AREA_IDS or catalog_for_area(area_id).is_empty():
 		return false
 	var index: int = AREA_IDS.find(area_id)
-	return index == 0 or level_select_unlocked or is_circle_complete(AREA_IDS[index - 1])
+	return index == 0 or level_select_unlocked or furthest_area >= index or is_circle_complete(AREA_IDS[index - 1])
 
 
 func try_travel(area_id: String, bypass_unlock: bool = false) -> bool:
@@ -610,6 +601,7 @@ func try_travel(area_id: String, bypass_unlock: bool = false) -> bool:
 		return _fail("Complete %s's ritual circle to reach %s." % [Areas.title(previous), Areas.title(area_id)])
 	var candidate: Dictionary = save_file.snapshot()
 	candidate.active_area = area_id
+	candidate.furthest_area = maxi(furthest_area, AREA_IDS.find(area_id))
 	candidate.level_select_unlocked = level_select_unlocked or bypass_unlock
 	if bypass_unlock:
 		_grant_earlier_circles(candidate, AREA_IDS.find(area_id))

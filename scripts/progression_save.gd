@@ -48,7 +48,7 @@ func start_new_game() -> bool:
 	progression.last_error = ""
 	if not keep_copy():
 		return false
-	var fresh: Dictionary = {"schema_version": progression.SAVE_VERSION, "coins": 0, "total_recruits": 0, "available_recruits": 0, "round_number": 1, "purchased": {}, "encounter_stage": 0, "fair_stage": 0, "uni_stage": 0, "uni_loadout": [], "rose_king_won": false, "abbey_pope_won": false, "active_area": "bramblewick", "level_select_unlocked": false}
+	var fresh: Dictionary = {"schema_version": progression.SAVE_VERSION, "coins": 0, "total_recruits": 0, "available_recruits": 0, "round_number": 1, "purchased": {}, "encounter_stage": 0, "fair_stage": 0, "uni_stage": 0, "uni_loadout": [], "rose_king_won": false, "abbey_pope_won": false, "active_area": "bramblewick", "level_select_unlocked": false, "furthest_area": 0}
 	if not write(fresh):
 		return false
 	apply(fresh)
@@ -82,7 +82,7 @@ func load_file() -> bool:
 
 
 func snapshot() -> Dictionary:
-	return {"schema_version": progression.SAVE_VERSION, "coins": progression.coins, "total_recruits": progression.total_recruits, "available_recruits": progression.available_recruits, "round_number": progression.round_number, "purchased": progression.purchased.duplicate(true), "encounter_stage": progression.encounter_stage, "fair_stage": progression.fair_stage, "uni_stage": progression.uni_stage, "uni_loadout": progression.uni_loadout.duplicate(), "rose_king_won": progression.rose_king_won, "abbey_pope_won": progression.abbey_pope_won, "active_area": progression.active_area, "level_select_unlocked": progression.level_select_unlocked}
+	return {"schema_version": progression.SAVE_VERSION, "coins": progression.coins, "total_recruits": progression.total_recruits, "available_recruits": progression.available_recruits, "round_number": progression.round_number, "purchased": progression.purchased.duplicate(true), "encounter_stage": progression.encounter_stage, "fair_stage": progression.fair_stage, "uni_stage": progression.uni_stage, "uni_loadout": progression.uni_loadout.duplicate(), "rose_king_won": progression.rose_king_won, "abbey_pope_won": progression.abbey_pope_won, "active_area": progression.active_area, "level_select_unlocked": progression.level_select_unlocked, "furthest_area": progression.furthest_area}
 
 
 func apply(state: Dictionary) -> void:
@@ -91,6 +91,7 @@ func apply(state: Dictionary) -> void:
 		progression.active_area = next_area
 		progression.catalog = progression.catalog_for_area(progression.active_area)
 	progression.level_select_unlocked = bool(state.get("level_select_unlocked", false))
+	progression.furthest_area = int(state.get("furthest_area", 0))
 	progression.encounter_stage = int(state.get("encounter_stage", 0))
 	progression.fair_stage = int(state.get("fair_stage", 0))
 	progression.uni_stage = int(state.get("uni_stage", 0))
@@ -104,109 +105,52 @@ func apply(state: Dictionary) -> void:
 	progression.purchased = state.purchased.duplicate(true)
 
 
+## The save in today's shape, or {} when it is damaged. Content may change
+## between versions, so an inscription that no longer exists is dropped, a rank
+## past today's limit is lowered, and areas already reached are never re-checked.
 func validated(raw: Variant) -> Dictionary:
 	if not raw is Dictionary or not progression._integer_between(raw.get("schema_version"), 1, progression.SAVE_VERSION):
 		return {}
+	var schema: int = int(raw.schema_version)
 	for key in ["coins", "total_recruits"]:
 		if not progression._integer_between(raw.get(key), 0, progression.MAX_COUNTER):
 			return {}
-	if int(raw.schema_version) >= 3 and not progression._integer_between(raw.get("available_recruits"), 0, int(raw.total_recruits)):
+	if schema >= 3 and not progression._integer_between(raw.get("available_recruits"), 0, int(raw.total_recruits)):
 		return {}
 	if not progression._integer_between(raw.get("round_number"), 1, progression.MAX_COUNTER) or not raw.get("purchased") is Dictionary:
 		return {}
-	if not progression._integer_between(raw.get("encounter_stage", 0), 0, 4):
-		return {}
-	if not progression._integer_between(raw.get("fair_stage", 0), 0, progression.FAIR_BOSS_COUNT if int(raw.schema_version) >= 5 else 0):
-		return {}
-	if not progression._integer_between(raw.get("uni_stage", 0), 0, progression.UNI_BOSS_COUNT if int(raw.schema_version) >= 6 else 0):
-		return {}
-	# The King arrived with schema 7; his approval is a plain flag.
-	if not raw.get("rose_king_won", false) is bool or (int(raw.schema_version) < 7 and raw.get("rose_king_won", false)):
-		return {}
-	# The Pope arrived with schema 8; his approval is a plain flag too.
-	if not raw.get("abbey_pope_won", false) is bool or (int(raw.schema_version) < 8 and raw.get("abbey_pope_won", false)):
-		return {}
-	var unlock_id: String = progression._encounter_unlock_id()
-	if int(raw.get("encounter_stage", 0)) > 0 and (unlock_id.is_empty() or not raw.purchased.has(unlock_id)):
-		return {}
-	if int(raw.schema_version) >= 4:
-		if not raw.get("active_area") is String or not raw.active_area in progression.AREA_IDS:
+	var stages: Dictionary = {"encounter_stage": 4, "fair_stage": progression.FAIR_BOSS_COUNT, "uni_stage": progression.UNI_BOSS_COUNT}
+	for key in stages:
+		if not progression._integer_between(raw.get(key, 0), 0, stages[key]):
 			return {}
-		# The fair arrived with schema 5; an older save cannot already stand there.
-		if int(raw.schema_version) < 5 and raw.active_area == "lantern_fair":
+	for key in ["rose_king_won", "abbey_pope_won", "level_select_unlocked"]:
+		if not raw.get(key, false) is bool:
 			return {}
-		# Quillmoor arrived with schema 6.
-		if int(raw.schema_version) < 6 and raw.active_area == progression.UNI_AREA:
-			return {}
-		# Rosecourt arrived with schema 7.
-		if int(raw.schema_version) < 7 and raw.active_area == progression.ROSE_AREA:
-			return {}
-		# The abbey arrived with schema 8.
-		if int(raw.schema_version) < 8 and raw.active_area == progression.ABBEY_AREA:
-			return {}
-		if progression.catalog_for_area(raw.active_area).is_empty() or not raw.get("level_select_unlocked") is bool:
-			return {}
+	var area: Variant = raw.get("active_area", "bramblewick")
+	if not area is String or not area in progression.AREA_IDS:
+		return {}
 	var normalized: Dictionary = raw.duplicate(true)
-	# Old saves never spent recruits. Preserve all prior ranks without charging them.
-	normalized.available_recruits = int(raw.available_recruits) if int(raw.schema_version) >= 3 else int(raw.total_recruits)
-	normalized.encounter_stage = int(raw.get("encounter_stage", 0))
-	normalized.fair_stage = int(raw.get("fair_stage", 0))
-	normalized.uni_stage = int(raw.get("uni_stage", 0))
-	normalized.rose_king_won = bool(raw.get("rose_king_won", false))
-	normalized.abbey_pope_won = bool(raw.get("abbey_pope_won", false))
-	normalized.active_area = raw.active_area if int(raw.schema_version) >= 4 else "bramblewick"
-	normalized.level_select_unlocked = raw.level_select_unlocked if int(raw.schema_version) >= 4 else false
 	normalized.schema_version = progression.SAVE_VERSION
+	# Old saves never spent recruits. Preserve all prior ranks without charging them.
+	normalized.available_recruits = int(raw.available_recruits) if schema >= 3 else int(raw.total_recruits)
+	for key in stages:
+		normalized[key] = int(raw.get(key, 0))
+	for key in ["rose_king_won", "abbey_pope_won", "level_select_unlocked"]:
+		normalized[key] = raw.get(key, false)
+	normalized.active_area = area
+	var furthest: int = progression.AREA_IDS.find(area)
+	if progression._integer_between(raw.get("furthest_area"), 0, progression.AREA_IDS.size() - 1):
+		furthest = maxi(furthest, int(raw.furthest_area))
+	normalized.purchased = {}
 	for id in raw.purchased:
-		if not id is String:
+		# The first schema stored a plain true for each inscription.
+		var owned: Variant = 1 if schema == 1 and raw.purchased[id] is bool and raw.purchased[id] else raw.purchased[id]
+		if not id is String or not progression._integer_between(owned, 1, progression.MAX_COUNTER):
 			return {}
-		var definition: Dictionary = progression.find_upgrade(id)
-		if definition.is_empty():
-			return {}
-		if int(raw.schema_version) < 4 and definition.get("area", "bramblewick") != "bramblewick":
-			return {}
-		if int(raw.schema_version) < 5 and definition.get("area", "bramblewick") == "lantern_fair":
-			return {}
-		if int(raw.schema_version) < 6 and definition.get("area", "bramblewick") == progression.UNI_AREA:
-			return {}
-		if int(raw.schema_version) < 7 and definition.get("area", "bramblewick") == progression.ROSE_AREA:
-			return {}
-		if int(raw.schema_version) < 8 and definition.get("area", "bramblewick") == progression.ABBEY_AREA:
-			return {}
-		if int(raw.schema_version) == 1:
-			if not raw.purchased[id] is bool or raw.purchased[id] != true:
-				return {}
-			normalized.purchased[id] = 1
-		else:
-			if not progression._integer_between(raw.purchased[id], 1, progression.max_rank(id)):
-				return {}
-			normalized.purchased[id] = int(raw.purchased[id])
-		for requirement in definition.requires:
-			if not raw.purchased.has(requirement):
-				return {}
-	# Neither a saved active area nor off-area purchases may bypass the normal gate.
-	var furthest: int = progression.AREA_IDS.find(normalized.active_area)
-	for id in normalized.purchased:
-		furthest = maxi(furthest, progression.AREA_IDS.find(str(progression.find_upgrade(id).get("area", "bramblewick"))))
-	if normalized.fair_stage > 0:
-		furthest = maxi(furthest, progression.AREA_IDS.find("lantern_fair"))
-	if normalized.uni_stage > 0:
-		furthest = maxi(furthest, progression.AREA_IDS.find(progression.UNI_AREA))
-	if normalized.rose_king_won:
-		furthest = maxi(furthest, progression.AREA_IDS.find(progression.ROSE_AREA))
-	if normalized.abbey_pope_won:
-		furthest = maxi(furthest, progression.AREA_IDS.find(progression.ABBEY_AREA))
-	if not normalized.level_select_unlocked:
-		if furthest >= 1 and not progression._ranks_complete(_market_gate_definitions(), normalized.purchased):
-			return {}
-		if furthest >= 2 and not progression._ranks_complete(progression.catalog_for_area("bellmarket"), normalized.purchased):
-			return {}
-		if furthest >= 3 and not progression._ranks_complete(progression.catalog_for_area("lantern_fair"), normalized.purchased):
-			return {}
-		if furthest >= 4 and not progression._ranks_complete(progression.catalog_for_area(progression.UNI_AREA), normalized.purchased):
-			return {}
-		if furthest >= 5 and not progression._ranks_complete(progression.catalog_for_area(progression.ROSE_AREA), normalized.purchased):
-			return {}
+		if not progression.find_upgrade(id).is_empty():
+			normalized.purchased[id] = mini(int(owned), progression.max_rank(id))
+			furthest = maxi(furthest, progression.AREA_IDS.find(str(progression.find_upgrade(id).get("area", "bramblewick"))))
+	normalized.furthest_area = furthest
 	# The loadout is trimmed, never a reason to reject a save: unknown or repeated
 	# arguments are dropped, then any beyond the owned slots.
 	var loadout: Array[String] = []
@@ -218,14 +162,6 @@ func validated(raw: Variant) -> Dictionary:
 				loadout.append(id)
 	normalized.uni_loadout = loadout.slice(0, progression._slots_for(normalized.purchased))
 	return normalized
-
-
-func _market_gate_definitions() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for entry in progression.catalog_for_area("bramblewick"):
-		if not entry.id in progression.POST_MARKET_VILLAGE_IDS:
-			result.append(entry)
-	return result
 
 
 func write(state: Dictionary) -> bool:

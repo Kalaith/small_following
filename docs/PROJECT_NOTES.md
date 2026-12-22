@@ -17,6 +17,9 @@ The project holds only the game: `project.godot`, `scenes/`, `scripts/`, `data/`
 - **Compatibility** renderer.
 - The shared toolkit `../godot_toolkit` is linked as `res://addons/hatchery/` via `..\godot_toolkit\tools\Link-Toolkit.ps1 -ProjectDir .` (a Git-ignored junction; plain preloaded GDScript, not a plugin). Used: `core/balance.gd`, JSON/data-rule helpers, key/pad bindings, settings store, `JsonSave` (progression), tap-to-walk pointer, display/audio helpers, placeholder shapes. Game policy stays in `scripts/` (`settings_store.gd`: settings, rebindable actions; `progression_save.gd`: save schema, validation, migration; `village_input.gd`: where a tap may walk), plus the settings screen and ritual styling. Change toolkit code in `../godot_toolkit` under its own AGENTS.md.
 - Feet origins and Y sorting for 2D actors/props. World collision is layer 2; player is layer 1.
+- What differs between areas by name, people or crowds is one row in `scripts/areas.gd`; bosses extend `scripts/boss.gd`.
+- Opening settings pauses the scene tree; main and its menus keep processing, `Actors` stops.
+- Donations are held in memory during a round and saved when it ends, on purchases, boss wins, travel, focus loss and exit. Saves drop inscriptions that no longer exist rather than failing.
 - Movement is independent of earning, rounds, upgrade UI and automation.
 - Balance in `data/balance.json`; upgrades in `data/upgrades.json` with stable ids and supported effect types. Purchase validation lives in the progression owner, never only in button state. A purchase never deducts currency if saving fails.
 - **No automated checks**: write no tests, scripts, fixtures or runners, and don't restore deleted ones. Verify with the parse/import check and by running the game (`Run.ps1`).

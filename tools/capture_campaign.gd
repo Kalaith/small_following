@@ -47,7 +47,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _clear_files() -> void:
 	for base in [SAVE, PREFS]:
-		for suffix in ["", ".bak", ".tmp", ".corrupt"]:
+		for suffix in ["", ".bak", ".tmp", ".corrupt", ".previous"]:
 			if FileAccess.file_exists(base + suffix):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(base + suffix))
 
