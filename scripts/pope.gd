@@ -15,6 +15,8 @@ const CANDLE_ROW: int = 11
 var present: bool = false
 ## The abbey's procession: who stands before him and how hard they plead.
 var procession: Node2D = null
+## At supper for the ending (pie_ending.gd): no throne, and nothing over his head.
+var at_table: bool = false
 var _phase: float = 0.0
 
 
@@ -77,12 +79,18 @@ func _win() -> void:
 	queue_redraw()
 
 
+## How far he sways as he breathes.
+func breath() -> float:
+	return sin(_phase * 1.6) * 1.0
+
+
 func _draw() -> void:
-	_draw_throne()
+	if not at_table:
+		_draw_throne()
 	if not present and not defeated:
 		return
 	var content: bool = defeated
-	var bob: float = sin(_phase * 1.6) * 1.0
+	var bob: float = breath()
 	DrawShapes.oval(self, Vector2.ZERO, Vector2(24, 9), Color(0.22, 0.2, 0.15, 0.25))
 	var robe := Color("e6dcf0") if content else Color(String(rules().coat))
 	draw_colored_polygon(PackedVector2Array([Vector2(-14, -38 + bob), Vector2(14, -38 + bob), Vector2(24, -2), Vector2(-24, -2)]), robe)
@@ -105,6 +113,8 @@ func _draw() -> void:
 		draw_rect(Rect2(-half, y - 8, half * 2.0, 8), Color("f2eee6") if tier % 2 == 0 else Color("e0c06a"))
 		draw_line(Vector2(-half, y), Vector2(half, y), Color("c9a24f"), 1.5)
 	draw_circle(Vector2(0, -82 + bob), 3, Color("e0c06a"))
+	if at_table:
+		return
 	if content:
 		draw_line(Vector2(-4, -98), Vector2(-1, -95), Color("#fbf1b6"), 2)
 		draw_line(Vector2(-1, -95), Vector2(5, -102), Color("#fbf1b6"), 2)

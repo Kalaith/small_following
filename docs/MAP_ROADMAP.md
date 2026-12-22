@@ -36,7 +36,9 @@ conviction, the advocates he needs and every plea are in `data/balance.json`
 ("abbey"). A full abbey circle is needed to win; the abbey's round is 30 seconds.
 Winning him shows the campaign's ending ("abbey.endings"): the true one with all
 five leaders, otherwise a chapter for each one missing (without the Priest, he
-declares himself the new Pope). Winning a missing leader later lets the Pope be
+declares himself the new Pope). Before the true one, a
+short scene plays (`scripts/pie_ending.gd`, beats in "abbey.pie"): Gerald brings
+a pie to supper, turns out to be a demon, and everyone has a slice. Winning a missing leader later lets the Pope be
 faced again for a fuller ending.
 
 Shared rules for every new map:

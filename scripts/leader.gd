@@ -32,8 +32,12 @@ class Figure extends Node2D:
 		_phase += delta
 		queue_redraw()
 
+	## How far they sway as they breathe.
+	func breath() -> float:
+		return sin(_phase * 2.2) * 1.2
+
 	func _draw() -> void:
-		var bob: float = sin(_phase * 2.2) * 1.2
+		var bob: float = breath()
 		var coat: Color = COATS[id]
 		DrawShapes.oval(self, Vector2.ZERO, Vector2(20, 8), Color(0.22, 0.2, 0.15, 0.25))
 		if pleading:

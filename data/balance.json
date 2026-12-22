@@ -298,6 +298,7 @@
       {"id": "rector", "area": "university", "title": "the Rector of Quillmoor", "at": [1270, 306]},
       {"id": "king", "area": "rosecourt", "title": "the King of Rosecourt", "at": [1205, 300]}
     ],
+    "pie": {"door": 1.4, "arrive": 4.4, "set_down": 5.2, "turn": 7.4, "turned": 9.6, "gasp": 8.6, "slice": 10.8, "share": 17.0, "first_pause": 1.4, "share_gap": 0.2, "game_over": 25.0, "music_pitch": 0.6},
     "endings": {
       "opening": [
         "Before the great doors of the abbey the Pope raised one hand, and the whole hillside fell quiet.",

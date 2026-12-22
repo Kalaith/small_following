@@ -637,6 +637,7 @@ func _build_ending() -> void:
 	add_child(canvas)
 	ending_screen = EndingScreen.new()
 	canvas.add_child(ending_screen)
+	ending_screen.pie.music_pitch_changed.connect(func(pitch: float) -> void: game_audio.music.pitch_scale = pitch)
 	ending_screen.hide()
 
 

@@ -1,18 +1,21 @@
 extends Control
 ## The campaign's ending, shown once the Pope has heard the cultist; which one
-## depends on the leaders who stood by. A quiet
+## depends on the leaders who stood by. With all of them, Gerald brings a pie
+## first (pie_ending.gd). A quiet
 ## full-screen page over the ritual screen; the player walks on from it.
 
 signal closed
 
 const AbbeyRules = preload("res://scripts/abbey_rules.gd")
 const Fonts = preload("res://scripts/fonts.gd")
+const PieEnding = preload("res://scripts/pie_ending.gd")
 const INK := Color("110d1c")
 const LILAC := Color("d7b9ff")
 const WHITE := Color("f1e5ff")
 const MUTED := Color("aa96bb")
 const GOLD := Color("dbb879")
 
+var pie: PieEnding
 var _heading: Label
 var _kicker: Label
 ## Holds the ending's paragraphs, rebuilt each time it opens.
@@ -53,6 +56,10 @@ func _ready() -> void:
 	_button.add_theme_font_size_override("font_size", 19)
 	_button.pressed.connect(close)
 	column.add_child(_button)
+	pie = PieEnding.new()
+	add_child(pie)
+	pie.hide()
+	pie.finished.connect(focus_button)
 
 
 ## `ending` is AbbeyRules.ending; `rounds` and `followers` are the whole campaign's.
@@ -68,11 +75,18 @@ func open(ending: Dictionary, rounds: int, followers: int, donations: int) -> vo
 		_story.add_child(line)
 	_stats_label.text = "%d rounds   ·   %d followers   ·   %d donations" % [rounds, followers, donations]
 	show()
+	if ending.complete:
+		pie.play()
+	else:
+		pie.hide()
 	focus_button()
 
 
 ## The only control here, so it takes focus back when settings close over it.
 func focus_button() -> void:
+	if pie.visible:
+		pie.focus_button()
+		return
 	_button.grab_focus()
 
 

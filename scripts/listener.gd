@@ -43,13 +43,17 @@ func _process(delta: float) -> void:
 	phase += delta * 1.8
 	queue_redraw()
 
+## How far they sway as they breathe.
+func breath() -> float:
+	return sin(phase) * 0.65
+
 func _draw() -> void:
 	if departed:
 		return
 	draw_set_transform(Vector2(0, 0), 0, Vector2(1, 0.4))
 	draw_circle(Vector2.ZERO, 12, Color(0.22, 0.27, 0.2, 0.17))
 	draw_set_transform(Vector2.ZERO)
-	var bob: float = sin(phase) * 0.65
+	var bob: float = breath()
 	var tint: Color = Color("#9780a7") if following else coat
 	draw_line(Vector2(-4, -9), Vector2(-5, 0), Color("#625648"), 4)
 	draw_line(Vector2(4, -9), Vector2(5, 0), Color("#625648"), 4)
