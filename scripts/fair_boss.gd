@@ -1,18 +1,12 @@
-extends Node2D
+extends "res://scripts/boss.gd"
 ## One fair headliner (Performer, Head Clown, Mime, Ringmaster) at its own spot.
 ## Like Bramblewick's opponents it needs a large conviction, has a habit, pays a
 ## reward and leaves a lasting effect; like every fair listener it must hear the
 ## cultist (Interest against its Distraction) and drains fast when it does not.
 ## Main supplies only active-round time; thresholds are balance data "fair.bosses".
-signal convinced(stage: int)
-signal phrase_spoken
 
-const Balance = preload("res://addons/hatchery/core/balance.gd")
-const SpeechCap = preload("res://scripts/speech_cap.gd")
 const BossCard = preload("res://scripts/boss_card.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
-## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
-const TIME_EPSILON: float = 0.000001
 
 
 static func profiles() -> Array:
@@ -34,13 +28,7 @@ static func hint(profile: Dictionary) -> String:
 	return " / ".join(parts)
 
 
-var stage: int = 0
-var progress: float = 0.0
-var phrase_elapsed: float = 0.0
-var rebuttals_left: int = 0
-var defeated: bool = false
 ## In range and speaking; `deaf` when those phrases do not count.
-var listening: bool = false
 var deaf: bool = false
 ## The Performer's own show; set by the fair director.
 var show_on: bool = false
@@ -52,7 +40,6 @@ var viewer_interest: int = 0
 var hoops: Array[Vector2] = []
 var lit_hoop: int = 0
 var bravo_left: float = 0.0
-var _unattended: float = 0.0
 var _phase: float = 0.0
 
 
@@ -60,10 +47,18 @@ func profile() -> Dictionary:
 	return profiles()[stage]
 
 
+func conviction() -> float:
+	return float(profile().conviction)
+
+
+func rebuttals() -> int:
+	return int(profile().get("rebuttals", 0))
+
+
 func _ready() -> void:
 	y_sort_enabled = true
 	position = Balance.vec(profile().at)
-	rebuttals_left = int(profile().get("rebuttals", 0))
+	rebuttals_left = rebuttals()
 	if profile().has("hoops"):
 		var ring: Dictionary = profile().hoops
 		for index in range(int(ring.count)):
@@ -97,7 +92,7 @@ func check_hoops(player_at: Vector2) -> void:
 		lit_hoop = (lit_hoop + 1) % hoops.size()
 
 
-func advance(delta: float, in_range: bool, interval: float, conviction: float, interest: int, still: bool, player_at: Vector2) -> void:
+func advance(delta: float, in_range: bool, interval: float, phrase_conviction: float, interest: int, still: bool, player_at: Vector2) -> void:
 	delta = maxf(0.0, delta)
 	_phase += delta
 	if defeated:
@@ -115,27 +110,9 @@ func advance(delta: float, in_range: bool, interval: float, conviction: float, i
 		progress = maxf(0.0, progress - float(profile().drain) * drain_multiplier * delta)
 	if in_range:
 		_unattended = 0.0
-		# The one speech cap, as everywhere; faster speech makes each phrase heavier.
-		var burst: float = SpeechCap.weight(interval)
-		interval = SpeechCap.interval(interval)
-		phrase_elapsed += delta
-		while phrase_elapsed + TIME_EPSILON >= interval and not defeated:
-			phrase_elapsed = maxf(0.0, phrase_elapsed - interval)
-			phrase_spoken.emit()
-			if not heard:
-				continue
-			if rebuttals_left > 0:
-				rebuttals_left -= 1
-				continue
-			progress = minf(float(profile().conviction), progress + maxf(0.0, conviction) * burst)
-			if progress >= float(profile().conviction):
-				defeated = true
-				convinced.emit(stage)
+		_hear_phrases(delta, interval, phrase_conviction, heard)
 	else:
-		phrase_elapsed = 0.0
-		_unattended += delta
-		if _unattended >= Balance.number("village.rebuttal_reset_seconds"):
-			rebuttals_left = int(profile().get("rebuttals", 0))
+		_left_alone(delta)
 	queue_redraw()
 
 

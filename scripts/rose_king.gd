@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://scripts/boss.gd"
 ## The King of Rosecourt on his throne before the pavilion. Like Bramblewick's
 ## Priest he needs a large conviction, pays a reward and, once won, stays won.
 ## He arrives late (the throne stands empty until enough of the rose circle is
@@ -6,22 +6,11 @@ extends Node2D
 ## to him has been won this round, and each of their whispers already fills a
 ## share of his conviction. Tuning is balance data "rosecourt.king"; main
 ## supplies only active-round time. He carries no text: the HUD explains him.
-signal convinced
-signal phrase_spoken
 
-const Balance = preload("res://addons/hatchery/core/balance.gd")
-const SpeechCap = preload("res://scripts/speech_cap.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
-## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
-const TIME_EPSILON: float = 0.000001
 
 ## On the throne this round; false leaves the throne empty.
 var present: bool = false
-var progress: float = 0.0
-var phrase_elapsed: float = 0.0
-## Won this round, or his approval was already given (a lasting victory).
-var defeated: bool = false
-var listening: bool = false
 ## Grandee whispers that have reached him this round, out of `whispers_needed`.
 var whispers: int = 0
 var whispers_needed: int = 0
@@ -73,19 +62,7 @@ func advance(delta: float, in_range: bool, interval: float, phrase_conviction: f
 		phrase_elapsed = 0.0
 		queue_redraw()
 		return
-	# The one speech cap, as everywhere; faster speech makes each phrase heavier.
-	var burst: float = SpeechCap.weight(interval)
-	interval = SpeechCap.interval(interval)
-	phrase_elapsed += delta
-	while phrase_elapsed + TIME_EPSILON >= interval and not defeated:
-		phrase_elapsed = maxf(0.0, phrase_elapsed - interval)
-		phrase_spoken.emit()
-		if reserved():
-			continue
-		progress = minf(conviction(), progress + maxf(0.0, phrase_conviction) * burst)
-		if progress >= conviction():
-			defeated = true
-			convinced.emit()
+	_hear_phrases(delta, interval, phrase_conviction, not reserved())
 	queue_redraw()
 
 

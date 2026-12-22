@@ -1,20 +1,14 @@
-extends Node2D
+extends "res://scripts/boss.gd"
 ## One Quillmoor boss (Debate Captain, Logician, Astronomer, Rector) at its own
 ## spot. Like Bramblewick's opponents it needs a large conviction, has habits
 ## (rebuttals at the start of each visit, decay while left), pays a reward and
 ## sends followers. It also demands arguments: unless every one it needs is
 ## prepared, it rebuts everything. Main supplies only active-round time;
 ## thresholds are balance data "university.bosses".
-signal convinced(stage: int)
-signal phrase_spoken
 
-const Balance = preload("res://addons/hatchery/core/balance.gd")
-const SpeechCap = preload("res://scripts/speech_cap.gd")
 const BossCard = preload("res://scripts/boss_card.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 const ArgumentBadge = preload("res://scripts/argument_badge.gd")
-## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
-const TIME_EPSILON: float = 0.000001
 
 
 static func profiles() -> Array:
@@ -36,13 +30,7 @@ static func hint(profile: Dictionary) -> String:
 	return " / ".join(parts)
 
 
-var stage: int = 0
-var progress: float = 0.0
-var phrase_elapsed: float = 0.0
-var rebuttals_left: int = 0
-var defeated: bool = false
 ## In range and speaking; `rebutting` while the needed arguments are missing.
-var listening: bool = false
 var rebutting: bool = false
 ## Every argument this boss needs is in the loadout; set by main each frame.
 var prepared: bool = false
@@ -50,12 +38,19 @@ var prepared: bool = false
 var clock: float = 0.0
 ## Needed arguments missing from the loadout, as last told by `prepared_from`.
 var missing: Array = []
-var _unattended: float = 0.0
 var _phase: float = 0.0
 
 
 func profile() -> Dictionary:
 	return profiles()[stage]
+
+
+func conviction() -> float:
+	return float(profile().conviction)
+
+
+func rebuttals() -> int:
+	return int(profile().get("rebuttals", 0))
 
 
 func needs() -> Array:
@@ -69,10 +64,10 @@ func arrived() -> bool:
 func _ready() -> void:
 	y_sort_enabled = true
 	position = Balance.vec(profile().at)
-	rebuttals_left = int(profile().get("rebuttals", 0))
+	rebuttals_left = rebuttals()
 
 
-func advance(delta: float, in_range: bool, interval: float, conviction: float) -> void:
+func advance(delta: float, in_range: bool, interval: float, phrase_conviction: float) -> void:
 	delta = maxf(0.0, delta)
 	clock += delta
 	_phase += delta
@@ -88,27 +83,9 @@ func advance(delta: float, in_range: bool, interval: float, conviction: float) -
 		progress = maxf(0.0, progress - float(profile().get("decay", 0.0)) * delta)
 	if in_range:
 		_unattended = 0.0
-		# The one speech cap, as everywhere; faster speech makes each phrase heavier.
-		var burst: float = SpeechCap.weight(interval)
-		interval = SpeechCap.interval(interval)
-		phrase_elapsed += delta
-		while phrase_elapsed + TIME_EPSILON >= interval and not defeated:
-			phrase_elapsed = maxf(0.0, phrase_elapsed - interval)
-			phrase_spoken.emit()
-			if not heard:
-				continue
-			if rebuttals_left > 0:
-				rebuttals_left -= 1
-				continue
-			progress = minf(float(profile().conviction), progress + maxf(0.0, conviction) * burst)
-			if progress >= float(profile().conviction):
-				defeated = true
-				convinced.emit(stage)
+		_hear_phrases(delta, interval, phrase_conviction, heard)
 	else:
-		phrase_elapsed = 0.0
-		_unattended += delta
-		if _unattended >= Balance.number("village.rebuttal_reset_seconds"):
-			rebuttals_left = int(profile().get("rebuttals", 0))
+		_left_alone(delta)
 	queue_redraw()
 
 

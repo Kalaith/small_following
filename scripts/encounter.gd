@@ -1,15 +1,9 @@
-extends Node2D
+extends "res://scripts/boss.gd"
 ## One visiting opponent. Main supplies only time remaining in the active round.
-signal convinced(stage: int)
-signal phrase_spoken
 
 const CENTER := Vector2(790, 570)
 const ENTRANCE := Vector2(1470, 630)
 const TURN := Vector2(1000, 630)
-## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
-const TIME_EPSILON: float = 0.000001
-const Balance = preload("res://addons/hatchery/core/balance.gd")
-const SpeechCap = preload("res://scripts/speech_cap.gd")
 const BossCard = preload("res://scripts/boss_card.gd")
 
 
@@ -30,19 +24,17 @@ static func hint(profile: Dictionary) -> String:
 	return " / ".join(parts)
 
 
-var stage: int = 0
-var progress: float = 0.0
-var phrase_elapsed: float = 0.0
-var rebuttals_left: int = 0
 var arrived: bool = false
-var defeated: bool = false
-var listening: bool = false
 var path: Array[Vector2] = [TURN, CENTER]
 
 
 func _ready() -> void:
 	position = ENTRANCE
 	rebuttals_left = int(profiles()[stage].rebuttals)
+
+
+func conviction() -> float:
+	return float(profiles()[stage].conviction)
 
 
 func advance_arrival(delta: float) -> float:
@@ -60,28 +52,15 @@ func advance_arrival(delta: float) -> float:
 	return remaining if arrived else 0.0
 
 
-func advance_speech(delta: float, in_range: bool, interval: float, conviction: float) -> void:
-	# The one speech cap, as everywhere; faster speech makes each phrase heavier.
-	var burst: float = SpeechCap.weight(interval)
-	interval = SpeechCap.interval(interval)
+func advance_speech(delta: float, in_range: bool, interval: float, phrase_conviction: float) -> void:
 	delta = maxf(0.0, delta)
 	listening = in_range and arrived and not defeated
 	if not arrived or defeated:
 		return
-	if not listening:
-		progress = maxf(0.0, progress - float(profiles()[stage].decay) * delta)
+	if listening:
+		_hear_phrases(delta, interval, phrase_conviction, true)
 	else:
-		phrase_elapsed += maxf(0.0, delta)
-		while phrase_elapsed + TIME_EPSILON >= interval and not defeated:
-			phrase_elapsed = maxf(0.0, phrase_elapsed - interval)
-			phrase_spoken.emit()
-			if rebuttals_left > 0:
-				rebuttals_left -= 1
-			else:
-				progress = minf(float(profiles()[stage].conviction), progress + maxf(0.0, conviction) * burst)
-				if progress >= float(profiles()[stage].conviction):
-					defeated = true
-					convinced.emit(stage)
+		progress = maxf(0.0, progress - float(profiles()[stage].decay) * delta)
 	queue_redraw()
 
 

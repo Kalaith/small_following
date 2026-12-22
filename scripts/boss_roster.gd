@@ -97,13 +97,13 @@ func _on_uni_boss_convinced(stage: int) -> void:
 		_reward(game.uni_boss, int(UniBoss.profiles()[stage].reward))
 
 
-func _on_king_convinced() -> void:
+func _on_king_convinced(_stage: int) -> void:
 	if game.round_active and game.progression.complete_rose_king():
 		_reward(game.rose_king, int(RoseKing.rules().reward))
 
 
 ## The campaign's end: the Pope's reward once, the round closes and the ending plays.
-func _on_pope_convinced() -> void:
+func _on_pope_convinced(_stage: int) -> void:
 	if game.round_active and game.progression.complete_pope():
 		_reward(game.pope, int(Pope.rules().reward))
 		game.finish_campaign()

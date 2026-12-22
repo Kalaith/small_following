@@ -1,27 +1,16 @@
-extends Node2D
+extends "res://scripts/boss.gd"
 ## The Pope, on the cathedra before the church doors. The hardest person in the
 ## game: he needs an enormous conviction, hears the cultist only once enough
 ## advocates stand before him, and meanwhile is moved only by those advocates,
 ## who plead every second. He takes his seat late (see AbbeyRules.pope_present).
 ## Tuning is balance data "abbey.pope"; main supplies only active-round time. He
 ## carries no text: the HUD explains him, and a row of candles counts advocates.
-signal convinced
-signal phrase_spoken
 
-const Balance = preload("res://addons/hatchery/core/balance.gd")
-const SpeechCap = preload("res://scripts/speech_cap.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
-## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
-const TIME_EPSILON: float = 0.000001
 const CANDLE_ROW: int = 11
 
 ## On the cathedra this round; false leaves it empty.
 var present: bool = false
-var progress: float = 0.0
-var phrase_elapsed: float = 0.0
-## Won, now or on an earlier visit (a lasting victory).
-var defeated: bool = false
-var listening: bool = false
 ## The abbey's procession: who stands before him and how hard they plead.
 var procession: Node2D = null
 var _phase: float = 0.0
@@ -71,25 +60,13 @@ func advance(delta: float, in_range: bool, interval: float, phrase_conviction: f
 		phrase_elapsed = 0.0
 		queue_redraw()
 		return
-	# The one speech cap, as everywhere; faster speech makes each phrase heavier.
-	var burst: float = SpeechCap.weight(interval)
-	interval = SpeechCap.interval(interval)
-	phrase_elapsed += delta
-	while phrase_elapsed + TIME_EPSILON >= interval and not defeated:
-		phrase_elapsed = maxf(0.0, phrase_elapsed - interval)
-		phrase_spoken.emit()
-		if reserved():
-			continue
-		progress = minf(conviction(), progress + maxf(0.0, phrase_conviction) * burst)
-		if progress >= conviction():
-			_win()
+	_hear_phrases(delta, interval, phrase_conviction, not reserved())
 	queue_redraw()
 
 
 func _win() -> void:
-	defeated = true
 	listening = false
-	convinced.emit()
+	super()
 	queue_redraw()
 
 
