@@ -25,6 +25,7 @@ func begin(from: Node2D, route: PackedVector2Array, walk_speed: float, plea_rate
 	person.profile_type = from.profile_type
 	person.coat = from.coat
 	person.phase = from.phase
+	person.look = from.look
 	person.following = true
 	person.pleading = false
 	add_child(person)

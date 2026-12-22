@@ -31,6 +31,7 @@ func set_fullscreen(enabled: bool) -> void:
 func set_reduce_motion(enabled: bool) -> void:
 	game.settings.values.reduce_motion = enabled
 	game.player.reduce_motion = enabled
+	game.atmosphere.set_still(enabled)
 	DonationPopup.reduce_motion = enabled
 	queue_save()
 

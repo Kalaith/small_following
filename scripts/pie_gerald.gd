@@ -3,6 +3,9 @@ extends Node2D
 ## `demon` turns him from that (0) into what he also is (1). He keeps the haircut.
 const Art = preload("res://scripts/pie_art.gd")
 
+const Painted = preload("res://scripts/painted.gd")
+const FigureArt = preload("res://scripts/figure_art.gd")
+
 const COAT := Color("9c695a")
 const SKIN := Color("eac49a")
 const HELL := Color("c22f2c")
@@ -22,7 +25,12 @@ var lift: float = 0.0
 var beaming: bool = false
 
 
+func _init() -> void:
+	material = Painted.figure()
+
+
 func _draw() -> void:
+	FigureArt.shadow(self, 13)
 	var skin: Color = SKIN.lerp(HELL, demon)
 	var bob: float = sin(time * 1.8) * 0.65
 	if demon > 0.05:
@@ -35,7 +43,23 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(-9 - demon * 2.0, -23 + bob), Vector2(8 + demon * 3.0, -23 + bob), Vector2(12, -6), Vector2(-11, -6)]), COAT)
 	if demon > 0.05:
 		draw_colored_polygon(PackedVector2Array([Vector2(-5.5 * demon, -23 + bob), Vector2(5.5 * demon, -23 + bob), Vector2(0, -7)]), skin.darkened(0.12))
+	for fold in [-7.5, 7.5]:
+		draw_line(Vector2(fold * 0.8, -20 + bob), Vector2(fold, -7), COAT.darkened(0.22), 1.0, true)
+	if demon < 0.05:
+		draw_line(Vector2(0, -20 + bob), Vector2(0, -7), COAT.darkened(0.3), 0.9, true)
+		for button in [-17, -13, -9.5]:
+			draw_circle(Vector2(1.6, button + bob * 0.5), 0.8, Color("e0c890"))
+		draw_line(Vector2(-4, -20.5 + bob), Vector2(4, -20.5 + bob), Color("e8dcc0"), 2.0, true)
+	for side in [-1.0, 1.0]:
+		if demon < 0.05:
+			draw_circle(Vector2(side * 9, -28 + bob), 2.0, skin.darkened(0.08))
+		else:
+			draw_colored_polygon(PackedVector2Array([Vector2(side * 8, -31 + bob), Vector2(side * (9 + 6 * demon), -33 + bob), Vector2(side * 8, -26 + bob)]), skin.darkened(0.14))
+	draw_circle(Vector2(0, -29 + bob), 9.4, skin.darkened(0.35))
 	draw_circle(Vector2(0, -29 + bob), 9, skin)
+	draw_circle(Vector2(-1.6, -30.4 + bob), 6.4, Color(1, 1, 1, 0.07))
+	for side in [-1.0, 1.0]:
+		draw_circle(Vector2(side * 5.4, -26 + bob), 1.7, Color(0.9, 0.35, 0.3, 0.28 * (1.0 - demon)))
 	if demon > 0.05:
 		_draw_horns(bob)
 	draw_arc(Vector2(0, -31 + bob), 9, PI, TAU, 32, HAIR, 4)
@@ -88,7 +112,7 @@ func _draw_horns(bob: float) -> void:
 		draw_colored_polygon(PackedVector2Array([
 			root + Vector2(-side * 2.2, 0), root + Vector2(side * 3.6, -4.0) * demon,
 			root + Vector2(side * 2.6, -12.0) * demon, root + Vector2(side * 6.4, -4.5) * demon, root + Vector2(side * 2.0, 2.2),
-		]), Color("4a2c2a"))
+		]), Color("3a2024"))
 
 
 func _draw_wings(bob: float) -> void:
@@ -99,7 +123,10 @@ func _draw_wings(bob: float) -> void:
 		var points := PackedVector2Array([root])
 		for corner in [Vector2(16, -17 - beat), Vector2(37, -13 - beat), Vector2(33, 1), Vector2(26, -3), Vector2(21, 5), Vector2(15, 0), Vector2(9, 6)]:
 			points.append(root + corner * spread)
-		draw_colored_polygon(points, Color("7a1a24"))
+		var tints := PackedColorArray([Color("3d0a16")])
+		for corner in range(points.size() - 1):
+			tints.append(Color("b03038") if corner in [0, 1] else Color("6a1420"))
+		draw_polygon(points, tints)
 		for tip in [Vector2(37, -13 - beat), Vector2(33, 1), Vector2(21, 5)]:
 			draw_line(root + Vector2(16, -17 - beat) * spread, root + tip * spread, Color("4d1018"), 0.9)
 

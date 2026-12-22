@@ -43,6 +43,7 @@ func rebuild() -> void:
 	world.build_props(game.actors())
 	_apply_world_size(world.WORLD_SIZE)
 	game._footprints = _obstacle_footprints()
+	game.atmosphere.dress(area, world, _village_props())
 	if area == Abbey.AREA_ID:
 		# The procession needs the props' footprints, and every guest needs the procession.
 		game.abbey_procession = AbbeyProcession.new()

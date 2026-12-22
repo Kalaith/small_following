@@ -98,12 +98,10 @@ func _draw() -> void:
 		return
 	var color := Color("b49bd0") if defeated else Color(String(data.coat))
 	var bob: float = sin(_phase * 2.2) * 1.2
-	DrawShapes.oval(self, Vector2.ZERO, Vector2(20, 8), Color(0.22, 0.2, 0.15, 0.25))
-	draw_colored_polygon(PackedVector2Array([Vector2(-12, -34 + bob), Vector2(12, -34 + bob), Vector2(19, -2), Vector2(-19, -2)]), color)
-	draw_circle(Vector2(0, -41 + bob), 11, Color("edc9a3"))
-	var glance: float = 3.0 if rebutting else 0.0
-	draw_circle(Vector2(-4 + glance, -41 + bob), 1.6, Color("51453f"))
-	draw_circle(Vector2(4 + glance, -41 + bob), 1.6, Color("51453f"))
+	FigureArt.shadow(self, 23)
+	FigureArt.robe(self, Vector2(12, -34), Vector2(19, -2), color, bob)
+	FigureArt.face(self, Vector2(0, -41 + bob), 11, _phase, 3.0 if rebutting else 0.0)
+	FigureArt.hair_front(self, Vector2(0, -41 + bob), 11, 4 if stage == 2 else 0, Color("6a5a50"))
 	match String(data.id):
 		"captain": # Mortarboard, a debating sash and a raised finger.
 			_mortarboard(bob, Color("26212e"))

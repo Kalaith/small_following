@@ -91,9 +91,9 @@ func _draw() -> void:
 		return
 	var content: bool = defeated
 	var bob: float = breath()
-	DrawShapes.oval(self, Vector2.ZERO, Vector2(24, 9), Color(0.22, 0.2, 0.15, 0.25))
+	FigureArt.shadow(self, 28)
 	var robe := Color("e6dcf0") if content else Color(String(rules().coat))
-	draw_colored_polygon(PackedVector2Array([Vector2(-14, -38 + bob), Vector2(14, -38 + bob), Vector2(24, -2), Vector2(-24, -2)]), robe)
+	FigureArt.robe(self, Vector2(14, -38), Vector2(24, -2), robe, bob)
 	# The pallium, a gold-embroidered band over the shoulders and down the front.
 	draw_rect(Rect2(-16, -40 + bob, 32, 6), Color("f4f0e8"))
 	draw_line(Vector2(0, -36 + bob), Vector2(0, -6), Color("c9a24f"), 3)
@@ -102,10 +102,7 @@ func _draw() -> void:
 	# The ferula: a tall golden staff topped with a cross.
 	draw_line(Vector2(24, 0), Vector2(28, -66), Color("c9a24f"), 3)
 	draw_line(Vector2(21, -58), Vector2(35, -58), Color("c9a24f"), 3)
-	draw_circle(Vector2(0, -46 + bob), 11, Color("edc9a3"))
-	draw_circle(Vector2(-4, -46 + bob), 1.6, Color("51453f"))
-	draw_circle(Vector2(4, -46 + bob), 1.6, Color("51453f"))
-	draw_arc(Vector2(0, -42 + bob), 4, 0.3, PI - 0.3, 8, Color("8a5a46"), 1.5, true)
+	FigureArt.face(self, Vector2(0, -46 + bob), 11, _phase)
 	# The triple tiara.
 	for tier in range(3):
 		var y: float = -55.0 - tier * 8.0 + bob
@@ -138,7 +135,7 @@ func _draw() -> void:
 
 ## The cathedra, drawn behind him; it stands empty until he takes his seat.
 func _draw_throne() -> void:
-	DrawShapes.oval(self, Vector2(0, -2), Vector2(34, 11), Color(0.22, 0.2, 0.15, 0.2))
+	Painted.shadow(self, Vector2(0, -2), Vector2(34, 11), Color(0.22, 0.2, 0.15, 0.2))
 	draw_rect(Rect2(-30, -92, 60, 84), Color("b8913f"))
 	draw_rect(Rect2(-23, -85, 46, 70), Color("f0ebe0"))
 	draw_rect(Rect2(-34, -20, 68, 16), Color("c9a24f"))

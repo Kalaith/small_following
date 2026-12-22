@@ -3,10 +3,10 @@ extends Node2D
 ## on their own map, and a face over it that can be calm, appalled or delighted,
 ## with a slice of pie once they have one.
 const Art = preload("res://scripts/pie_art.gd")
+const FigureArt = preload("res://scripts/figure_art.gd")
 
 ## A slice's size against the head that eats it.
 const SLICE: float = 0.9
-const SKIN := Color("edc9a3")
 const INK := Color("51453f")
 const GLOW := Color("ffe4a1")
 
@@ -28,6 +28,10 @@ var joy: float = 0.0
 var bites: int = -1
 var chew: float = 0.0
 var _face := Node2D.new()
+## Their own skin; the leaders and the Pope share the usual one.
+var _skin: Color:
+	get:
+		return figure.skin if figure.get("skin") is Color else FigureArt.SKIN
 
 
 func seat(person: Node2D, at: Vector2, size: float) -> void:
@@ -66,14 +70,14 @@ func _draw_face() -> void:
 		var lift: float = maxf(0.0, sin(chew * 5.0)) * head_size * 0.35
 		var held: Vector2 = at + Vector2(head_size * 0.5, head_size * 0.95 - lift)
 		Art.draw_slice(_face, held, head_size * SLICE, bites)
-		_face.draw_circle(held + Vector2(head_size * 0.75, head_size * 0.35), head_size * 0.24, figure.hood if figure.get("hood") is Color else (Color("9670ad") if hooded else SKIN))
+		_face.draw_circle(held + Vector2(head_size * 0.75, head_size * 0.35), head_size * 0.24, figure.hood if figure.get("hood") is Color else (Color("9670ad") if hooded else _skin))
 
 
 func _draw_shock(at: Vector2) -> void:
 	var reach: float = head_size * 0.47
 	var eye: float = lerpf(1.6, head_size * 0.5, shock)
 	if not hooded:
-		_face.draw_circle(at + Vector2(0, head_size * 0.45), head_size * 0.42, SKIN)
+		_face.draw_circle(at + Vector2(0, head_size * 0.45), head_size * 0.42, _skin)
 	for side in [-1.0, 1.0]:
 		var centre: Vector2 = at + Vector2(side * reach, -head_size * 0.1)
 		if hooded:
@@ -93,7 +97,7 @@ func _draw_shock(at: Vector2) -> void:
 ## Eyes shut in delight, pink cheeks and a mouth as wide as the face allows.
 func _draw_smile(at: Vector2) -> void:
 	var line: Color = GLOW if hooded else INK
-	var under: Color = Color("322c40") if hooded else SKIN
+	var under: Color = Color("322c40") if hooded else _skin
 	_face.draw_circle(at + Vector2(0, head_size * 0.1), head_size * 0.72, under)
 	for side in [-1.0, 1.0]:
 		_face.draw_arc(at + Vector2(side * head_size * 0.4, 0), head_size * 0.22, PI, TAU, 10, line, head_size * 0.12)

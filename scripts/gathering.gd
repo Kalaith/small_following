@@ -3,6 +3,7 @@ extends Node2D
 signal recruited(donation: int)
 signal phrase_spoken
 
+const Painted = preload("res://scripts/painted.gd")
 const Progression = preload("res://scripts/progression.gd")
 const LISTENER_COUNT: int = 5
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
@@ -108,6 +109,7 @@ func _ready() -> void:
 		listener.merchant = npc_type == "merchant"
 		listener.coat = colors[(i + coat_offset) % colors.size()]
 		listener.phase = float(i)
+		listener.look = absi(hash("%s %d %s" % [group_name, i, listener.coat.to_html()]))
 		if Balance.dict("village.types").has(npc_type):
 			listener.kind = npc_type
 			listener.coat = Color(String(Balance.dict("village.types")[npc_type].coat)).lerp(colors[(i + coat_offset) % colors.size()], 0.25)
@@ -395,6 +397,8 @@ func set_listening(value: bool) -> void:
 
 
 func _draw() -> void:
+	# Its people are children and keep the hour; its cards and counts do not.
+	self_modulate = Painted.undimmed
 	if distraction >= 0 and listener_count > 0:
 		_draw_fair_badge()
 	if not is_listening and not is_nearby:
@@ -549,6 +553,8 @@ func _introduction_name(requirement: String) -> String:
 
 func _caption_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.22, 0.28, 0.22, 0.9)
+	style.bg_color = Color(0.17, 0.13, 0.24, 0.9)
+	style.border_color = Color("#c9a45c", 0.6)
+	style.set_border_width_all(1)
 	style.set_corner_radius_all(8)
 	return style

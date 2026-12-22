@@ -67,13 +67,11 @@ func advance_speech(delta: float, in_range: bool, interval: float, phrase_convic
 func _draw() -> void:
 	var profile: Dictionary = profiles()[stage]
 	var color := Color("b49bd0") if defeated else Color(profile.coat)
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 18, Color(0.22, 0.27, 0.2, 0.22))
-	draw_set_transform(Vector2.ZERO)
-	draw_colored_polygon(PackedVector2Array([Vector2(-11, -34), Vector2(11, -34), Vector2(18, -2), Vector2(-18, -2)]), color)
-	draw_circle(Vector2(0, -41), 11, Color("edc9a3"))
-	draw_circle(Vector2(-4, -41), 1.6, Color("51453f"))
-	draw_circle(Vector2(4, -41), 1.6, Color("51453f"))
+	FigureArt.shadow(self, 21)
+	FigureArt.robe(self, Vector2(11, -34), Vector2(18, -2), color)
+	FigureArt.face(self, Vector2(0, -41), 11, Time.get_ticks_msec() / 1000.0)
+	if stage != 3:
+		FigureArt.hair_front(self, Vector2(0, -41), 11, 4 if stage == 2 else 0, Color("5a4434"))
 	match stage:
 		0: # Book and spectacles.
 			draw_arc(Vector2(-4, -41), 4, 0, TAU, 16, Color("493f3e"), 1.2, true)

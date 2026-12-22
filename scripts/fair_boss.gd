@@ -120,7 +120,7 @@ func _draw() -> void:
 	var data: Dictionary = profile()
 	var color := Color("b49bd0") if defeated else Color(String(data.coat))
 	var bob: float = sin(_phase * 2.4) * 1.5
-	DrawShapes.oval(self, Vector2.ZERO, Vector2(20, 8), Color(0.22, 0.2, 0.15, 0.25))
+	FigureArt.shadow(self, 22)
 	match String(data.id):
 		"performer": _draw_performer(color, bob)
 		"clown": _draw_clown(color, bob)
@@ -130,11 +130,9 @@ func _draw() -> void:
 
 
 func _body(color: Color, bob: float) -> void:
-	draw_colored_polygon(PackedVector2Array([Vector2(-11, -34 + bob), Vector2(11, -34 + bob), Vector2(18, -2), Vector2(-18, -2)]), color)
-	draw_circle(Vector2(0, -41 + bob), 11, Color("edc9a3"))
-	var glance: float = 3.0 if deaf else 0.0
-	draw_circle(Vector2(-4 + glance, -41 + bob), 1.6, Color("51453f"))
-	draw_circle(Vector2(4 + glance, -41 + bob), 1.6, Color("51453f"))
+	FigureArt.robe(self, Vector2(11, -34), Vector2(18, -2), color, bob)
+	FigureArt.face(self, Vector2(0, -41 + bob), 11, _phase, 3.0 if deaf else 0.0)
+	FigureArt.hair_front(self, Vector2(0, -41 + bob), 11, 0, Color("4a3a30"))
 
 
 func _draw_performer(color: Color, bob: float) -> void:
@@ -164,7 +162,7 @@ func _draw_clown(color: Color, bob: float) -> void:
 
 func _draw_mime(color: Color, bob: float) -> void:
 	# Striped shirt, white face and beret; the gesture changes while listening.
-	draw_colored_polygon(PackedVector2Array([Vector2(-11, -34 + bob), Vector2(11, -34 + bob), Vector2(18, -2), Vector2(-18, -2)]), Color("f1eef2"))
+	FigureArt.robe(self, Vector2(11, -34), Vector2(18, -2), Color("f1eef2"), bob, false)
 	for stripe in range(4):
 		draw_line(Vector2(-13 + stripe, -28 + stripe * 7 + bob), Vector2(13 - stripe, -28 + stripe * 7 + bob), Color("2f2f36"), 3)
 	draw_circle(Vector2(0, -41 + bob), 11, Color("f7f4f6"))

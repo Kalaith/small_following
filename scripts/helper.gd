@@ -3,6 +3,8 @@ extends Node2D
 ## A conservative grid uses the actual prop footprints, not decorative artwork.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const NavGrid = preload("res://scripts/nav_grid.gd")
+const Painted = preload("res://scripts/painted.gd")
+const FigureArt = preload("res://scripts/figure_art.gd")
 const CELL: float = NavGrid.CELL
 const START_OFFSET := Vector2(-24, 24)
 ## Each helper's robe and where they stand beside the cultist at a round's start.
@@ -56,6 +58,10 @@ var _cloth_trail := Vector2.ZERO
 var _search_exhausted: bool = false
 ## Counts full _choose_target sweeps; diagnostic and test-observable only.
 var search_attempts: int = 0
+
+
+func _init() -> void:
+	material = Painted.figure()
 
 
 ## Dress as one of ROBES; teal is the default look.
@@ -213,16 +219,23 @@ func _clear_target() -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 12, Color(0.22, 0.27, 0.2, 0.22))
-	draw_set_transform(Vector2.ZERO)
+	FigureArt.shadow(self, 14)
 	# A small coloured hood and sash distinguish each helper from the cultist.
-	draw_colored_polygon(PackedVector2Array([Vector2(-7, -24), Vector2(7, -24), Vector2(12, -2) + _cloth_trail, Vector2(-12, -2) + _cloth_trail]), robe)
-	draw_line(Vector2(-7, -21), Vector2(7, -5) + _cloth_trail, sash, 3)
-	draw_circle(Vector2(0, -29), 11, hood)
-	draw_circle(Vector2(0, -28), 7, Color("314c4e"))
-	draw_circle(Vector2(-2, -28), 1, Color("fff1d0"))
-	draw_circle(Vector2(3, -28), 1, Color("fff1d0"))
+	var ink: Color = robe.darkened(0.6)
+	var cloth := PackedVector2Array([Vector2(-7, -24), Vector2(7, -24), Vector2(12, -2) + _cloth_trail, Vector2(0, 0) + _cloth_trail, Vector2(-12, -2) + _cloth_trail])
+	draw_colored_polygon(cloth, robe)
+	draw_colored_polygon(PackedVector2Array([Vector2(3, -24), Vector2(7, -24), Vector2(12, -2) + _cloth_trail, Vector2(5, -1) + _cloth_trail]), Color(ink, 0.3))
+	draw_line(Vector2(-10, -4) + _cloth_trail, Vector2(10, -4) + _cloth_trail, Color(sash, 0.7), 1.2, true)
+	FigureArt.outline(self, cloth, ink, 1.4)
+	draw_line(Vector2(-7, -21), Vector2(7, -5) + _cloth_trail, sash, 3, true)
+	draw_colored_polygon(PackedVector2Array([Vector2(-8, -35), Vector2(4, -46) - _cloth_trail * 0.3, Vector2(9, -34)]), hood)
+	draw_circle(Vector2(0, -29), 11.8, ink)
+	draw_circle(Vector2(0, -29), 10.8, hood)
+	draw_arc(Vector2(0, -29), 9, PI * 1.05, PI * 1.6, 12, Color(hood.lightened(0.45), 0.8), 1.8, true)
+	draw_circle(Vector2(0, -28), 7.2, Color("22303a"))
+	for x in [-2.5, 2.5]:
+		draw_circle(Vector2(x, -28), 2.2, Color(1.0, 0.9, 0.6, 0.22))
+		draw_circle(Vector2(x, -28), 1.1, Color("fff1d0"))
 	var caption: String = title if active else title + " / resting"
 	if speaking and is_instance_valid(target_group):
 		var target: Vector2 = to_local(target_group.listeners[target_index].global_position)
@@ -239,5 +252,5 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	var width: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	draw_rect(Rect2(-width * 0.5 - 5, -60, width + 10, 19), Color(0.16, 0.25, 0.22, 0.92))
+	draw_rect(Rect2(-width * 0.5 - 5, -60, width + 10, 19), Color(0.17, 0.13, 0.24, 0.9))
 	draw_string(font, Vector2(-width * 0.5, -46), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("fff1d0"))

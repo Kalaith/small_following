@@ -7,6 +7,8 @@ signal phrase_spoken
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const SpeechCap = preload("res://scripts/speech_cap.gd")
+const Painted = preload("res://scripts/painted.gd")
+const FigureArt = preload("res://scripts/figure_art.gd")
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
 
@@ -20,6 +22,10 @@ var defeated: bool = false
 ## In range and being spoken to.
 var listening: bool = false
 var _unattended: float = 0.0
+
+
+func _init() -> void:
+	material = Painted.figure()
 
 
 ## The conviction that wins this boss.

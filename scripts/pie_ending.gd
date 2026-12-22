@@ -21,6 +21,10 @@ const Pope = preload("res://scripts/pope.gd")
 const Player = preload("res://scripts/player.gd")
 const Helper = preload("res://scripts/helper.gd")
 const Listener = preload("res://scripts/listener.gd")
+const Painted = preload("res://scripts/painted.gd")
+const GildedButton = preload("res://scripts/gilded_button.gd")
+const VEIL: Shader = preload("res://assets/shaders/veil.gdshader")
+const CONFETTI: Array[Color] = [Color("f2c84b"), Color("d65a6a"), Color("8ab8e0"), Color("b98ad0"), Color("fff0c4")]
 
 const STAGE := Vector2(1920, 1080)
 const SEAT_Y: float = 800.0
@@ -50,10 +54,13 @@ var _stage := Node2D.new()
 var _back := Node2D.new()
 var _front := Node2D.new()
 var _hall: Props.Hall
-var _table: Props.Table
+var _candles: Props.Candles
 var _pie: Props.Pie
 ## Slices on their way from the pie, and the smoke as Gerald turns.
 var _effects := Node2D.new()
+## Steam, embers and the light behind the last words.
+var _shine := Node2D.new()
+var _curtain := Node2D.new()
 var _title: Label
 var _button: Button
 var _pitch: float = 1.0
@@ -69,6 +76,7 @@ func _ready() -> void:
 	add_child(_stage)
 	for layer in [_back, _front]:
 		_stage.add_child(layer)
+	_back.add_child(Props.Walls.new())
 	_hall = Props.Hall.new()
 	_back.add_child(_hall)
 	for index in range(CROWD.size()):
@@ -77,13 +85,20 @@ func _ready() -> void:
 	_front.add_child(gerald)
 	for id in SEATS:
 		_add_guest(id)
-	_table = Props.Table.new()
-	_table.places.assign(SEATS.values())
-	_front.add_child(_table)
+	var table := Props.Table.new()
+	table.places.assign(SEATS.values())
+	_front.add_child(table)
+	_candles = Props.Candles.new()
+	_front.add_child(_candles)
 	_pie = Props.Pie.new()
 	_front.add_child(_pie)
 	_front.add_child(_effects)
 	_effects.draw.connect(_draw_effects)
+	_shine.material = Painted.additive()
+	_stage.add_child(_shine)
+	_shine.draw.connect(_draw_shine)
+	_stage.add_child(_curtain)
+	_curtain.draw.connect(_draw_curtain)
 	_plan_servings()
 	_build_overlay()
 	resized.connect(_fit)
@@ -121,8 +136,8 @@ func show_moment(at: float) -> void:
 	_pie.gone = served / (guests.size() + 1)
 	_hall.door_open = smoothstep(float(beats.door) - 0.6, float(beats.door), time)
 	_hall.time = time
-	_table.time = time
-	for piece in [_hall, _table, _pie, gerald, _effects]:
+	_candles.time = time
+	for piece in [_hall, _candles, _pie, gerald, _effects, _shine, _curtain]:
 		piece.queue_redraw()
 	_title.modulate.a = smoothstep(float(beats.game_over), float(beats.game_over) + 1.0, time)
 	if time >= float(beats.game_over):
@@ -196,6 +211,56 @@ func _draw_effects() -> void:
 		_effects.draw_circle(Vector2(GERALD_X, 650 - 60.0 * smoke) + out, 34.0 + 30.0 * smoke, Color(0.25, 0.1, 0.2, 0.5 * clampf(1.4 - smoke, 0.0, 1.0)))
 
 
+## Light laid over everyone: embers off the demon and steam off the pie.
+func _draw_shine() -> void:
+	if DonationPopup.reduce_motion:
+		return
+	if gerald.demon > 0.2:
+		for ember in range(34):
+			var rise: float = fposmod(ember * 0.618 + time * (0.16 + ember % 4 * 0.04), 1.0)
+			var at := Vector2(GERALD_X + sin(ember * 2.4) * 290.0 + sin(time * 1.6 + ember) * 18.0, lerpf(780.0, 330.0, rise))
+			var heat: float = sin(rise * PI) * gerald.demon
+			Painted.glow(_shine, at, 15.0, Color(1.0, 0.4, 0.12, 0.55 * heat))
+			Painted.glow(_shine, at, 5.0, Color(1.0, 0.85, 0.5, heat))
+	if _pie.visible and _pie.gone < 0.5:
+		for wisp in range(7):
+			var rise: float = fposmod(wisp / 7.0 + time * 0.22, 1.0)
+			var at: Vector2 = _pie.position + Vector2((wisp % 3 - 1) * 16.0 + sin(rise * 6.0 + wisp) * 8.0, -8.0 - rise * 42.0) * _pie.scale.x * 0.8
+			Painted.glow(_shine, at, (9.0 + rise * 14.0) * _pie.scale.x * 0.6, Color(1.0, 0.92, 0.85, 0.13 * sin(rise * PI)))
+
+
+## The vault darkens so the last words read, with rays and confetti for the feast.
+func _draw_curtain() -> void:
+	var shown: float = smoothstep(float(beats.game_over), float(beats.game_over) + 1.0, time)
+	if shown <= 0.0:
+		return
+	Painted.fade_rect(_curtain, Rect2(-1200, -1200, 4320, 1300), Color(0.07, 0.03, 0.13, 0.86 * shown), Color(0.07, 0.03, 0.13, 0.86 * shown))
+	Painted.fade_rect(_curtain, Rect2(-1200, 100, 4320, 330), Color(0.07, 0.03, 0.13, 0.86 * shown), Color(0.07, 0.03, 0.13, 0.0))
+	var still: bool = DonationPopup.reduce_motion
+	var middle := Vector2(GERALD_X, 185)
+	Painted.shadow(_curtain, middle, Vector2(560, 150), Color(1.0, 0.72, 0.3, 0.20 * shown))
+	for ray in range(20):
+		var angle: float = ray * TAU / 20.0 + (0.0 if still else time * 0.06)
+		_curtain.draw_polygon(PackedVector2Array([middle, middle + Vector2.from_angle(angle - 0.07) * Vector2(860, 360), middle + Vector2.from_angle(angle + 0.07) * Vector2(860, 360)]), PackedColorArray([Color(1, 0.8, 0.42, 0.26 * shown), Color(1, 0.8, 0.42, 0), Color(1, 0.8, 0.42, 0)]))
+	for side in [-1.0, 1.0]:
+		var from: Vector2 = middle + Vector2(side * 70, 118)
+		_curtain.draw_line(from, from + Vector2(side * 270, 0), Color(0.86, 0.72, 0.42, shown), 3, true)
+		_curtain.draw_circle(from + Vector2(side * 270, 0), 6, Color(0.86, 0.72, 0.42, shown))
+	_curtain.draw_colored_polygon(PackedVector2Array([middle + Vector2(-26, 118), middle + Vector2(0, 106), middle + Vector2(26, 118), middle + Vector2(0, 130)]), Color(0.86, 0.72, 0.42, shown))
+	if still:
+		return
+	var since: float = time - float(beats.game_over)
+	for piece in range(110):
+		var fall: float = since * (95.0 + piece % 7 * 16.0) - piece % 23 * 34.0
+		if fall < 0.0:
+			continue
+		var at := Vector2(fposmod(piece * 176.3, 1960.0) + sin(time * 1.4 + piece) * 26.0, fposmod(fall, 1160.0) - 40.0)
+		var along := Vector2.from_angle(time * 2.0 + piece) * 8.0
+		var across: Vector2 = along.orthogonal() * 0.55 * cos(time * 3.0 + piece * 1.7)
+		if absf(across.length()) > 0.4:
+			_curtain.draw_colored_polygon(PackedVector2Array([at - along - across, at + along - across, at + along + across, at - along + across]), Color(CONFETTI[piece % 5], shown))
+
+
 ## The cultist is first to reach for a slice, then whoever sits nearest.
 func _plan_servings() -> void:
 	var order: Array[Guest] = guests.duplicate()
@@ -252,6 +317,8 @@ func _add_follower(index: int) -> void:
 	person.profile_type = CROWD[index][1]
 	person.coat = Color(String(CROWD[index][2]))
 	person.phase = index * 1.7
+	person.look = index * 37 + 2
+	person.sharpness = 6.0
 	guest.head = Vector2(0, -29)
 	guest.head_size = 9.0
 	var half: int = CROWD.size() / 2
@@ -275,12 +342,20 @@ func _build_overlay() -> void:
 	_title.size = Vector2(STAGE.x, 200)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(_title)
-	_button = Button.new()
+	var veil := ColorRect.new()
+	var light := ShaderMaterial.new()
+	light.shader = VEIL
+	light.set_shader_parameter("beams", 0.07)
+	light.set_shader_parameter("vignette", 0.46)
+	veil.material = light
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(veil)
+	_button = GildedButton.new()
 	_button.custom_minimum_size = Vector2(170, 50)
 	_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 	_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_button.add_theme_font_size_override("font_size", 19)
 	_button.pressed.connect(_finish)
 	add_child(_button)
 	# Keys and pads never wander to the page behind the scene.

@@ -24,6 +24,7 @@ const HelperCrew = preload("res://scripts/helper_crew.gd")
 const BossRoster = preload("res://scripts/boss_roster.gd")
 const SettingsWiring = preload("res://scripts/settings_wiring.gd")
 const AnalyticsWiring = preload("res://scripts/analytics_wiring.gd")
+const Atmosphere = preload("res://scripts/atmosphere.gd")
 const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 ## Gatherings, merchants, opponents' villagers and the round length are balance
 ## data in data/balance.json; Bramblewick crowds are small huddles of three or
@@ -83,6 +84,8 @@ var rose_king: Node2D = null
 var abbey_procession: Node2D = null
 var pope: Node2D = null
 var ending_screen: Control
+## The light, weather and small drifting things over the current map.
+var atmosphere: Atmosphere
 ## The current map's size, from its world script's WORLD_SIZE; bounds the
 ## camera, the player, the helpers' grid and the wanderers.
 var world_size := Vector2(1560, 1100)
@@ -114,6 +117,9 @@ func _ready() -> void:
 	actors().process_mode = Node.PROCESS_MODE_PAUSABLE
 	get_viewport().size_changed.connect(func() -> void: area.fit_camera())
 	area = AreaBuilder.new(self)
+	atmosphere = Atmosphere.new()
+	atmosphere.name = "Atmosphere"
+	add_child(atmosphere)
 	crew = HelperCrew.new(self)
 	bosses = BossRoster.new(self)
 	settings_wiring = SettingsWiring.new(self)
@@ -126,6 +132,7 @@ func _ready() -> void:
 	game_audio.apply_preferences(settings.values)
 	DonationPopup.reduce_motion = settings.values.reduce_motion
 	player.reduce_motion = settings.values.reduce_motion
+	atmosphere.set_still(settings.values.reduce_motion)
 	preload("res://addons/hatchery/settings/display.gd").set_ui_scale(get_tree(), float(settings.values.ui_scale))
 	game_audio.name = "GameAudio"
 	add_child(game_audio)
@@ -664,6 +671,8 @@ func _build_ritual() -> void:
 func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.name = "HUD"
+	# Above the atmosphere's veil, below the ritual screen.
+	canvas.layer = 2
 	add_child(canvas)
 	hud_layout = VillageHud.new()
 	canvas.add_child(hud_layout)

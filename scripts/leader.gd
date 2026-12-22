@@ -20,13 +20,18 @@ func set_out(id: String, from: Vector2, route: PackedVector2Array, walk_speed: f
 
 ## The leader as they looked at home, in the colours of their own map.
 class Figure extends Node2D:
-	const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
+	const Painted = preload("res://scripts/painted.gd")
+	const FigureArt = preload("res://scripts/figure_art.gd")
 	const COATS: Dictionary = {"priest": Color("e4d3a3"), "guildmaster": Color("a9764a"), "ringmaster": Color("a8323c"), "rector": Color("5a2a6e"), "king": Color("7a2234")}
+	const HAIR: Dictionary = {"guildmaster": Color("8c5a34"), "ringmaster": Color("3a3036"), "rector": Color("a9a097"), "king": Color("b98a4a")}
 	const GOLD := Color("c9a24f")
 	var id: String = ""
 	## Set once they stand beside the throne.
 	var pleading: bool = false
 	var _phase: float = 0.0
+
+	func _init() -> void:
+		material = Painted.figure()
 
 	func _process(delta: float) -> void:
 		_phase += delta
@@ -39,13 +44,13 @@ class Figure extends Node2D:
 	func _draw() -> void:
 		var bob: float = breath()
 		var coat: Color = COATS[id]
-		DrawShapes.oval(self, Vector2.ZERO, Vector2(20, 8), Color(0.22, 0.2, 0.15, 0.25))
+		FigureArt.shadow(self, 23)
 		if pleading:
 			draw_arc(Vector2.ZERO, 26, 0, TAU, 32, Color("ffd36b"), 2, true)
-		draw_colored_polygon(PackedVector2Array([Vector2(-12, -34 + bob), Vector2(12, -34 + bob), Vector2(19, -2), Vector2(-19, -2)]), coat)
-		draw_circle(Vector2(0, -41 + bob), 11, Color("edc9a3"))
-		for x in [-4, 4]:
-			draw_circle(Vector2(x, -41 + bob), 1.6, Color("51453f"))
+		FigureArt.robe(self, Vector2(12, -34), Vector2(19, -2), coat, bob)
+		FigureArt.face(self, Vector2(0, -41 + bob), 11, _phase + coat.r * 7.0)
+		if id != "priest":
+			FigureArt.hair_front(self, Vector2(0, -41 + bob), 11, 0, HAIR[id])
 		match id:
 			"priest": # Mitre, purple stole and a crozier.
 				draw_colored_polygon(PackedVector2Array([Vector2(-13, -48 + bob), Vector2(-11, -64 + bob), Vector2(0, -75 + bob), Vector2(11, -64 + bob), Vector2(13, -48 + bob)]), coat)

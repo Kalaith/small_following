@@ -3,6 +3,14 @@ extends Node2D
 ## The gathering owns who is eligible; this only draws what it is told.
 const DonationPopup = preload("res://scripts/donation_popup.gd")
 const Badge = preload("res://scripts/argument_badge.gd")
+const Painted = preload("res://scripts/painted.gd")
+const FigureArt = preload("res://scripts/figure_art.gd")
+const Sketch = preload("res://scripts/sketch.gd")
+## A person's art, hat to boots, in their own space; the feet are at the origin.
+const BOUNDS := Rect2(-32, -72, 64, 92)
+## What decides how they look; the last three may change during a round.
+const LOOKS: Array[String] = ["coat", "merchant", "kind", "role", "profile_type", "argument", "look", "following", "deaf", "locked"]
+const CHANGING: Array[String] = ["following", "deaf", "locked"]
 
 var following: bool = false
 var coat: Color = Color("#9c695a")
@@ -25,6 +33,25 @@ var pleading: bool = false
 var departed: bool = false
 var performing: bool = false
 var reward_label: Label
+## Picks their skin, hair and haircut, so a crowd is made of different people.
+var look: int = 0
+var skin: Color:
+	get:
+		return FigureArt.SKINS[look % FigureArt.SKINS.size()]
+
+
+## How many times their size their picture is drawn at; more where they are seen large.
+var sharpness: float = Sketch.DETAIL
+## This one is the twin drawing the picture; see sketch.gd.
+var sketching: bool = false
+var _page: SubViewport
+## What shows the picture; live strokes take the usual figure shading instead.
+var _pictured: Material
+
+
+func _init() -> void:
+	material = Painted.figure()
+
 
 func show_reward(amount: int) -> void:
 	clear_reward()
@@ -41,7 +68,26 @@ func clear_reward() -> void:
 
 func _process(delta: float) -> void:
 	phase += delta * 1.8
+	_keep_picture()
 	queue_redraw()
+
+
+## A crowd is dozens of people of dozens of strokes, so each is drawn from a
+## picture, made again only when they change. A performer's props never rest.
+func _keep_picture() -> void:
+	if departed or not is_visible_in_tree():
+		return
+	if _page == null:
+		_page = Sketch.of(self, BOUNDS, LOOKS, 0.0, sharpness)
+		_pictured = material
+		return
+	material = Painted.figure() if _moving() else _pictured
+	var twin: Node2D = _page.get_child(0)
+	for property in CHANGING:
+		if twin.get(property) != get(property):
+			twin.set(property, get(property))
+			twin.queue_redraw()
+			_page.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 ## How far they sway as they breathe.
 func breath() -> float:
@@ -50,20 +96,37 @@ func breath() -> float:
 func _draw() -> void:
 	if departed:
 		return
-	draw_set_transform(Vector2(0, 0), 0, Vector2(1, 0.4))
-	draw_circle(Vector2.ZERO, 12, Color(0.22, 0.27, 0.2, 0.17))
-	draw_set_transform(Vector2.ZERO)
-	var bob: float = breath()
+	var bob: float = 0.0 if sketching else breath()
+	if _page != null and not _moving():
+		# Breathing lifts the whole of them a little from the feet.
+		var stretch: float = (29.0 - bob) / 29.0
+		draw_texture_rect(_page.get_texture(), Rect2(BOUNDS.position * Vector2(1, stretch), BOUNDS.size * Vector2(1, stretch)), false)
+	else:
+		_draw_person(bob)
+	if not sketching:
+		_draw_state(bob)
+
+
+## Whether their act is in motion, which a picture cannot show.
+func _moving() -> bool:
+	return performing or role == "Juggler"
+
+
+func _draw_person(bob: float) -> void:
+	FigureArt.shadow(self, 14)
 	var tint: Color = Color("#9780a7") if following else coat
-	draw_line(Vector2(-4, -9), Vector2(-5, 0), Color("#625648"), 4)
-	draw_line(Vector2(4, -9), Vector2(5, 0), Color("#625648"), 4)
-	draw_colored_polygon(PackedVector2Array([Vector2(-9, -23 + bob), Vector2(8, -23 + bob), Vector2(12, -6), Vector2(-11, -6)]), tint)
-	draw_circle(Vector2(0, -29 + bob), 9, Color("#eac49a"))
-	draw_arc(Vector2(0, -31 + bob), 9, PI, TAU, 12, Color("#75604a"), 4, true)
+	var head := Vector2(0, -29 + bob)
+	var hair: Color = FigureArt.HAIRS[(look / 5) % FigureArt.HAIRS.size()]
+	var haircut: int = (look / 31) % 6
+	for side in [-1.0, 1.0]:
+		draw_line(Vector2(side * 4, -9), Vector2(side * 4.6, -1), Color("#4a4038"), 4.4, true)
+		draw_circle(Vector2(side * 5.2, -0.6), 2.5, Color("#3b322d"))
+	FigureArt.hair_behind(self, head, 9, haircut, hair)
+	FigureArt.robe(self, Vector2(9, -23), Vector2(12, -6), tint, bob, true, skin)
 	# A deaf listener glances away toward the fun instead of at the cultist.
 	var glance: float = 2.5 if deaf and not following else 0.0
-	draw_circle(Vector2(-3 + glance, -29 + bob), 1.1, Color("#4e4944"))
-	draw_circle(Vector2(3 + glance, -29 + bob), 1.1, Color("#4e4944"))
+	FigureArt.face(self, head, 9, phase * 0.55 + look % 5, glance, skin)
+	FigureArt.hair_front(self, head, 9, haircut, hair)
 	if merchant:
 		draw_rect(Rect2(-12, -40 + bob, 24, 5), Color("#75562d"))
 		draw_rect(Rect2(-7, -48 + bob, 14, 10), Color("#b38c3c"))
@@ -76,6 +139,11 @@ func _draw() -> void:
 	if not argument.is_empty():
 		# The faculty badge on the gown, shape first; dim while unprepared.
 		Badge.draw(self, Vector2(-7, -15 + bob), argument, 5.0, locked and not following)
+
+
+## What they think of the cultist just now, over their head.
+func _draw_state(bob: float) -> void:
+	if not argument.is_empty():
 		if locked and not following:
 			# An unprepared academic rebuts everything: a struck-through bubble.
 			Badge.draw_rebuttal(self, Vector2(2, -76), argument)
@@ -164,8 +232,8 @@ func _draw_fair_role(bob: float) -> void:
 				draw_circle(Vector2(cos(angle) * 10.0, -52 + sin(angle) * 5.0 - absf(lift)), 3.0, [Color("#e05b4f"), Color("#f2c84b"), Color("#5f9bd1")][index])
 		"Acrobat":
 			draw_line(Vector2(-9, -20 + bob), Vector2(10, -10), Color("#f2c84b"), 3)
-			draw_line(Vector2(-12, -34 + bob - absf(lift)), Vector2(-16, -46 + bob - absf(lift)), Color("#eac49a"), 3)
-			draw_line(Vector2(12, -34 + bob - absf(lift)), Vector2(16, -46 + bob - absf(lift)), Color("#eac49a"), 3)
+			draw_line(Vector2(-12, -34 + bob - absf(lift)), Vector2(-16, -46 + bob - absf(lift)), skin, 3)
+			draw_line(Vector2(12, -34 + bob - absf(lift)), Vector2(16, -46 + bob - absf(lift)), skin, 3)
 		"Stilt-walker":
 			draw_line(Vector2(-4, 0), Vector2(-4, 14), Color("#6a5136"), 3)
 			draw_line(Vector2(4, 0), Vector2(4, 14), Color("#6a5136"), 3)
@@ -175,7 +243,7 @@ func _draw_fair_role(bob: float) -> void:
 			draw_line(Vector2(-9, -24 + bob), Vector2(9, -24 + bob), Color("#2f2f36"), 2)
 			draw_line(Vector2(-9, -18 + bob), Vector2(9, -18 + bob), Color("#2f2f36"), 2)
 		"Busker's fan":
-			draw_line(Vector2(10, -20 + bob), Vector2(16, -40 + bob - absf(lift)), Color("#eac49a"), 2)
+			draw_line(Vector2(10, -20 + bob), Vector2(16, -40 + bob - absf(lift)), skin, 2)
 			draw_circle(Vector2(16, -42 + bob), 2.5, Color("#f2c84b"))
 		"Pie seller", "Cider seller":
 			draw_rect(Rect2(-6, -22 + bob, 12, 15), Color("#efdeb0"))
@@ -227,7 +295,7 @@ func _draw_university_role(bob: float) -> void:
 		"Chaplain", "Theologian":
 			draw_rect(Rect2(-2, -22 + bob, 4, 10), Color("f2e6c8"))
 		"Orator", "Debater", "Debating student":
-			draw_line(Vector2(10, -20 + bob), Vector2(17, -33 + bob), Color("eac49a"), 3)
+			draw_line(Vector2(10, -20 + bob), Vector2(17, -33 + bob), skin, 3)
 
 
 ## Rosecourt dress: livery and work clothes for servants, artists' berets and
@@ -331,7 +399,7 @@ func _draw_clergy_role(bob: float) -> void:
 ## Hands raised in a plea, and a few marks of speech.
 func _draw_plea(bob: float) -> void:
 	var lift: float = sin(phase * 2.0) * 2.0
-	draw_line(Vector2(-9, -20 + bob), Vector2(-14, -38 + bob - lift), Color("#eac49a"), 3)
-	draw_line(Vector2(9, -20 + bob), Vector2(14, -38 + bob + lift), Color("#eac49a"), 3)
+	draw_line(Vector2(-9, -20 + bob), Vector2(-14, -38 + bob - lift), skin, 3)
+	draw_line(Vector2(9, -20 + bob), Vector2(14, -38 + bob + lift), skin, 3)
 	for mark in range(2):
 		draw_arc(Vector2(0, -34 + bob), 13 + mark * 6, -PI * 0.75, -PI * 0.25, 8, Color("#fbf1b6", 0.7 - mark * 0.25), 1.5, true)

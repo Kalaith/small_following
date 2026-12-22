@@ -97,7 +97,7 @@ static func ending(p: RefCounted) -> Dictionary:
 		lines.append_array(text.full.lines)
 	else:
 		lines.append(text.partial_close)
-	return {"title": title, "lines": lines, "complete": complete, "stood": p.ending_leaders.size()}
+	return {"title": title, "lines": lines, "complete": complete, "stood": p.ending_leaders.size(), "leaders": p.ending_leaders.duplicate()}
 
 
 ## The Pope takes his seat for a pilgrim who brings every follower. Leaders left

@@ -51,9 +51,9 @@ func build(owner_game: Node2D) -> void:
 	var status_rows := VBoxContainer.new()
 	status_rows.add_theme_constant_override("separation", 2)
 	status.add_child(status_rows)
-	area_label = _label("", 12, Color("#c9d6b4"))
+	area_label = _label("", 12, Color("#e0c285"))
 	stats_label = _label("", 19)
-	round_label = _label("", 14, Color("#d9dfc2"))
+	round_label = _label("", 14, Color("#d8cbe6"))
 	status_rows.add_child(area_label)
 	status_rows.add_child(stats_label)
 	status_rows.add_child(round_label)
@@ -75,7 +75,7 @@ func build(owner_game: Node2D) -> void:
 	context_label = _label("", 17)
 	help_rows.add_child(context_label)
 	# Shown only until the first recruit; after that the player knows how to walk.
-	walk_hint_label = _label("Tap / click to walk; tap yourself to stop. Keys / stick also work.", 13, Color("#d9dfc2"))
+	walk_hint_label = _label("Tap / click to walk; tap yourself to stop. Keys / stick also work.", 13, Color("#d8cbe6"))
 	help_rows.add_child(walk_hint_label)
 	save_label = _label("", 13, Color("#ffe4a1"))
 	help_rows.add_child(save_label)
@@ -97,8 +97,8 @@ func _village_button(primary: bool) -> Button:
 	button.add_theme_color_override("font_hover_color", Color("#ffffff"))
 	for state in ["normal", "hover", "pressed"]:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.31, 0.22, 0.42, 0.96) if primary else Color(0.19, 0.26, 0.21, 0.94)
-		style.border_color = Color("#c6a6ea") if primary else Color("#8fa483")
+		style.bg_color = Color(0.31, 0.22, 0.42, 0.96) if primary else Color(0.15, 0.12, 0.22, 0.94)
+		style.border_color = Color("#c6a6ea") if primary else Color("#c9a45c")
 		if state == "hover":
 			style.bg_color = style.bg_color.lightened(0.12)
 			style.border_color = Color("#fff1d0")
@@ -118,7 +118,13 @@ func _village_button(primary: bool) -> Button:
 func _panel() -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.19, 0.26, 0.21, 0.94)
+	style.bg_color = Color(0.13, 0.10, 0.19, 0.90)
+	style.border_color = Color("#c9a45c", 0.75)
+	style.set_border_width_all(1)
+	style.border_width_top = 2
+	style.shadow_color = Color(0.05, 0.02, 0.1, 0.35)
+	style.shadow_size = 9
+	style.shadow_offset = Vector2(0, 3)
 	style.set_corner_radius_all(12)
 	style.content_margin_left = 16
 	style.content_margin_right = 16

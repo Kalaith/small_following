@@ -7,7 +7,13 @@ extends Node2D
 const Village = preload("res://scripts/village.gd")
 const Fonts = preload("res://scripts/fonts.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
+const Painted = preload("res://scripts/painted.gd")
+const Masonry = preload("res://scripts/masonry.gd")
+const Sketch = preload("res://scripts/sketch.gd")
+const Ground = preload("res://scripts/ground_detail.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+## Room round a prop's art for its soft shadow, eaves and finials.
+const MARGIN: float = 48.0
 const WORLD_SIZE := Vector2(1560, 1100)
 const AREA_ID: String = "lantern_fair"
 
@@ -31,7 +37,33 @@ const PROP_LAYOUT = [
 	{"kind": "bench", "at": Vector2(1000, 990)},
 ]
 
+## Ground points under each string of lanterns.
+const LANTERN_STRINGS: Array = [
+	[Vector2(668, 980), Vector2(780, 940), Vector2(892, 980)],
+	[Vector2(240, 600), Vector2(470, 640), Vector2(700, 600)],
+	[Vector2(860, 600), Vector2(1040, 440), Vector2(1220, 430), Vector2(1420, 470)],
+	[Vector2(160, 520), Vector2(380, 470), Vector2(640, 520)],
+]
+const LANTERN_TINTS: Array[Color] = [Color("f2b84b"), Color("e86f4f"), Color("f6d77a")]
+
 var _props_built: bool = false
+## This one is the twin drawing the picture; see sketch.gd.
+var sketching: bool = false
+var _page: SubViewport
+
+
+## What changes in a round (the lit stage, shows, hoops) is drawn over the ground
+## on its own, so the painted floor is only ever drawn once.
+var _marks := Node2D.new()
+
+
+func _ready() -> void:
+	if sketching:
+		material = Painted.ground()
+	else:
+		_page = Sketch.of(self, Rect2(Vector2.ZERO, WORLD_SIZE))
+	add_child(_marks)
+	_marks.draw.connect(_draw_marks)
 ## Index of the stage the cultist stands on, or -1; set by the fair director.
 var active_stage: int = -1
 ## Ringmaster's hoops: positions, the lit index (-1 hides them) and a Bravo flash.
@@ -83,7 +115,7 @@ func build_props(actors: Node2D) -> void:
 func set_stage(index: int) -> void:
 	if index != active_stage:
 		active_stage = index
-		queue_redraw()
+		_marks.queue_redraw()
 
 
 func set_hoops(points: Array[Vector2], lit: int, bravo: float) -> void:
@@ -91,19 +123,23 @@ func set_hoops(points: Array[Vector2], lit: int, bravo: float) -> void:
 		hoops = points
 		lit_hoop = lit
 		bravo_left = bravo
-		queue_redraw()
+		_marks.queue_redraw()
 
 
 func set_show_rings(rings: Array[Dictionary]) -> void:
 	if rings != show_rings:
 		show_rings = rings
-		queue_redraw()
+		_marks.queue_redraw()
 
 
 func _draw() -> void:
+	if _page != null:
+		_page.show_on(self)
+		return
 	draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color("8f9f6c"))
 	DrawShapes.oval(self, Vector2(300, 200), Vector2(360, 230), Color("98a874"))
 	DrawShapes.oval(self, Vector2(1260, 900), Vector2(380, 260), Color("879863"))
+	Ground.meadow(self, Rect2(Vector2.ZERO, WORLD_SIZE), 620, 130, Color("728a4d"), [Color("f3e9bf"), Color("e9a9b0"), Color("c9b4e4")], _is_lane)
 	# Trodden lanes radiate from the gate to every attraction.
 	var lanes: Array[PackedVector2Array] = [
 		PackedVector2Array([Vector2(780, 1100), Vector2(780, 860), Vector2(780, 600)]),
@@ -118,26 +154,83 @@ func _draw() -> void:
 		draw_polyline(lane, Color("c8b88d"), 84.0, true)
 		for point in lane:
 			draw_circle(point, 42.0, Color("c8b88d"))
+	_strew_lanes(lanes)
 	# Sawdust ring of the big top, open to the lanes in front of the tent.
 	DrawShapes.oval(self, Vector2(780, 440), Vector2(176, 120), Color("a98a5d"))
 	DrawShapes.oval(self, Vector2(780, 440), Vector2(164, 110), Color("d8bf8a"))
 	DrawShapes.oval(self, Vector2(780, 440), Vector2(150, 100), Color("e2cd9c"))
+	Masonry.gravel(self, Rect2(690, 380, 180, 120), Color("dcc48e"), 170, 131)
+	for star in range(5):
+		var at := Vector2(780, 440) + Vector2.from_angle(star * TAU / 5.0 - PI * 0.5) * Vector2(104, 66)
+		draw_colored_polygon(DrawShapes.polygon_points(at, 13, 5, 0.42), Color("c26a4a", 0.6))
 	var kerb := PackedVector2Array()
 	for index in range(73):
 		kerb.append(Vector2(780, 440) + Vector2.from_angle(index * TAU / 72.0) * Vector2(158, 106))
 	draw_polyline(kerb, Color("b04a45"), 3.0, true)
 	_draw_juggling_boards(Vector2(1275, 255))
-	for index in range(Balance.list("fair.stages").size()):
-		_draw_stage(index, Balance.list("fair.stages")[index])
-	for ring in show_rings:
-		draw_circle(ring.at, float(ring.radius), Color(1.0, 0.86, 0.45, 0.07))
-		draw_arc(ring.at, float(ring.radius), 0, TAU, 72, Color(1.0, 0.82, 0.38, 0.45), 2.0, true)
-	_draw_hoops()
-	_draw_lanterns(PackedVector2Array([Vector2(668, 980), Vector2(780, 940), Vector2(892, 980)]))
-	_draw_lanterns(PackedVector2Array([Vector2(240, 600), Vector2(470, 640), Vector2(700, 600)]))
-	_draw_lanterns(PackedVector2Array([Vector2(860, 600), Vector2(1040, 440), Vector2(1220, 430), Vector2(1420, 470)]))
-	_draw_lanterns(PackedVector2Array([Vector2(160, 520), Vector2(380, 470), Vector2(640, 520)]))
+	for stage in Balance.list("fair.stages"):
+		_draw_stage(stage)
+	for points in LANTERN_STRINGS:
+		_draw_lanterns(points)
 	draw_string(Fonts.DISPLAY, Vector2(706, 1080), "LANTERN FAIR", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("5f5a3e"))
+
+
+func _draw_marks() -> void:
+	for ring in show_rings:
+		Painted.glow(_marks, ring.at, float(ring.radius) * 1.05, Color(1.0, 0.82, 0.42, 0.16))
+		_marks.draw_arc(ring.at, float(ring.radius), 0, TAU, 72, Color(1.0, 0.82, 0.38, 0.5), 2.0, true)
+	if active_stage >= 0:
+		var stage: Dictionary = Balance.list("fair.stages")[active_stage]
+		Painted.glow(_marks, Balance.vec(stage.at), float(stage.radius) * 2.0, Color(1.0, 0.85, 0.45, 0.4))
+		_marks.draw_arc(Balance.vec(stage.at), float(stage.radius) + 10, 0, TAU, 48, Color("ffe08a"), 3.0, true)
+		_draw_stage_name(_marks, stage, Color("fff1c9"))
+	_draw_hoops()
+
+
+func _draw_stage_name(canvas: Node2D, stage: Dictionary, tint: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var caption: String = String(stage.title).to_upper() + " / STAGE"
+	var width: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	canvas.draw_string(font, Balance.vec(stage.at) + Vector2(-width * 0.5, float(stage.radius) * 0.6 + 20), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
+
+
+## Lanes, the ring and the boards, where no grass grows.
+func _is_lane(at: Vector2) -> bool:
+	if ((at - Vector2(780, 440)) / Vector2(185, 128)).length() < 1.0 or Rect2(1170, 200, 210, 110).has_point(at):
+		return true
+	for link in [[Vector2(780, 1100), Vector2(780, 600)], [Vector2(780, 820), Vector2(520, 760)], [Vector2(520, 760), Vector2(240, 680)], [Vector2(780, 820), Vector2(1040, 760)], [Vector2(1040, 760), Vector2(1350, 650)], [Vector2(700, 560), Vector2(470, 450)], [Vector2(470, 450), Vector2(260, 420)], [Vector2(860, 560), Vector2(1080, 380)], [Vector2(1080, 380), Vector2(1280, 300)], [Vector2(240, 680), Vector2(350, 900)], [Vector2(350, 900), Vector2(500, 1000)]]:
+		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, link[0], link[1])) < 54.0:
+			return true
+	return false
+
+
+## Pebbles, straw and dropped confetti along every lane.
+func _strew_lanes(lanes: Array[PackedVector2Array]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 132
+	for lane in lanes:
+		for index in range(90):
+			var leg: int = rng.randi() % (lane.size() - 1)
+			var at: Vector2 = lane[leg].lerp(lane[leg + 1], rng.randf()) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0, 36)
+			match index % 4:
+				0, 1: DrawShapes.oval(self, at, Vector2(rng.randf_range(2, 4.5), 1.8), Color("b3a175") if index % 8 < 4 else Color("dccda4"))
+				2: draw_line(at, at + Vector2(rng.randf_range(-8, 8), rng.randf_range(-3, 3)), Color("e0c878"), 1.4, true)
+				_: draw_rect(Rect2(at, Vector2(3.6, 2.6)), [Color("d65a4a"), Color("f0d27a"), Color("6f9fc8"), Color("b98ad0")][rng.randi() % 4])
+
+
+## Every lantern on the strings over the lanes; the props light themselves.
+func lights() -> Array[Array]:
+	var found: Array[Array] = []
+	for points in LANTERN_STRINGS:
+		for index in range(points.size() - 1):
+			for step in range(2, 12, 2):
+				found.append([_hang(points[index], points[index + 1], step / 12.0) + Vector2(0, 8), 30.0, Color(LANTERN_TINTS[step % 3], 0.62)])
+	return found
+
+
+## Where a string hangs `t` of the way between two poles.
+func _hang(from: Vector2, to: Vector2, t: float) -> Vector2:
+	return from.lerp(to, t) + Vector2(0, -150 + sin(t * PI) * 34.0)
 
 
 func _draw_juggling_boards(at: Vector2) -> void:
@@ -148,10 +241,9 @@ func _draw_juggling_boards(at: Vector2) -> void:
 	_draw_bunting(at + Vector2(-95, -44), at + Vector2(95, -44))
 
 
-func _draw_stage(index: int, stage: Dictionary) -> void:
+func _draw_stage(stage: Dictionary) -> void:
 	var at: Vector2 = Balance.vec(stage.at)
 	var radius: float = float(stage.radius)
-	var lit: bool = index == active_stage
 	DrawShapes.oval(self, at + Vector2(0, 5), Vector2(radius + 6, (radius + 6) * 0.55), Color(0.2, 0.16, 0.1, 0.25))
 	match String(stage.title):
 		"Crate":
@@ -169,12 +261,7 @@ func _draw_stage(index: int, stage: Dictionary) -> void:
 			DrawShapes.oval(self, at, Vector2(radius, radius * 0.6), Color("8c3e4a"))
 			DrawShapes.oval(self, at, Vector2(radius - 7, (radius - 7) * 0.6), Color("c96a63"))
 			draw_arc(at, radius * 0.45, 0, TAU, 24, Color("efc77b"), 2.0, true)
-	if lit:
-		draw_arc(at, radius + 10, 0, TAU, 48, Color("ffe08a"), 3.0, true)
-	var font := ThemeDB.fallback_font
-	var caption: String = String(stage.title).to_upper() + " / STAGE"
-	var width: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	draw_string(font, at + Vector2(-width * 0.5, radius * 0.6 + 20), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("fff1c9") if lit else Color("5f4a33"))
+	_draw_stage_name(self, stage, Color("5f4a33"))
 
 
 func _draw_hoops() -> void:
@@ -184,29 +271,28 @@ func _draw_hoops() -> void:
 		var at: Vector2 = hoops[index]
 		var lit: bool = index == lit_hoop
 		var tint := Color("ffcf5a") if lit else Color("8d6a4b")
-		DrawShapes.oval(self, at, Vector2(26, 13), Color(0.18, 0.12, 0.06, 0.25))
-		draw_arc(at + Vector2(0, -26), 24.0, 0, TAU, 36, tint, 5.0 if lit else 3.0, true)
+		Painted.shadow(_marks, at, Vector2(26, 13), Color(0.18, 0.12, 0.06, 0.25))
+		_marks.draw_arc(at + Vector2(0, -26), 24.0, 0, TAU, 36, tint, 5.0 if lit else 3.0, true)
 		if lit:
-			draw_arc(at + Vector2(0, -26), 31.0, 0, TAU, 36, Color(1.0, 0.86, 0.4, 0.45), 2.0, true)
+			_marks.draw_arc(at + Vector2(0, -26), 31.0, 0, TAU, 36, Color(1.0, 0.86, 0.4, 0.45), 2.0, true)
 	if bravo_left > 0.0:
-		draw_string(Fonts.DISPLAY, Vector2(735, 330), "Bravo!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("fff0b0"))
+		_marks.draw_string(Fonts.DISPLAY, Vector2(735, 330), "Bravo!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("fff0b0"))
 
 
-func _draw_lanterns(points: PackedVector2Array) -> void:
+func _draw_lanterns(points: Array) -> void:
 	# Strings of lanterns drape between poles; drawn as ground-plane decoration.
 	for index in range(points.size() - 1):
-		var start: Vector2 = points[index] + Vector2(0, -150)
-		var end: Vector2 = points[index + 1] + Vector2(0, -150)
-		var previous: Vector2 = start
+		var previous: Vector2 = _hang(points[index], points[index + 1], 0.0)
 		for step in range(1, 13):
-			var t: float = step / 12.0
-			var at: Vector2 = start.lerp(end, t) + Vector2(0, sin(t * PI) * 34.0)
-			draw_line(previous, at, Color("4f4636"), 1.5, true)
+			var at: Vector2 = _hang(points[index], points[index + 1], step / 12.0)
+			draw_line(previous, at, Color("3f3830"), 1.8, true)
 			previous = at
 			if step % 2 == 0 and step < 12:
-				var glow: Color = [Color("f2b84b"), Color("e86f4f"), Color("f6d77a")][step % 3]
-				draw_circle(at + Vector2(0, 8), 9.0, Color(glow, 0.25))
-				draw_rect(Rect2(at + Vector2(-4, 2), Vector2(8, 11)), glow)
+				var paper: Color = LANTERN_TINTS[step % 3]
+				DrawShapes.oval(self, at + Vector2(0, 9), Vector2(7, 8), paper.darkened(0.12))
+				DrawShapes.oval(self, at + Vector2(0, 9), Vector2(4.4, 7.4), paper.lightened(0.3))
+				draw_rect(Rect2(at + Vector2(-4, 0), Vector2(8, 2.4)), Color("4f3a28"))
+				draw_rect(Rect2(at + Vector2(-3, 16), Vector2(6, 2)), Color("4f3a28"))
 
 
 func _draw_bunting(start: Vector2, end: Vector2) -> void:
@@ -222,6 +308,24 @@ class FairProp extends Node2D:
 	var kind: String = "stall"
 	var tint := Color("c9705a")
 	var _phase: float = 0.0
+
+	## This one is the twin drawing the picture; see sketch.gd.
+	var sketching: bool = false
+	var _page: SubViewport
+
+	func _ready() -> void:
+		if sketching or kind == "carousel":
+			Painted.dress(self)
+		else:
+			_page = Sketch.of(self, visual_rect().grow(MARGIN), ["kind", "tint"])
+
+	func lights() -> Array[Array]:
+		match kind:
+			"post": return [[Vector2(0, -150), 105.0, Color("ffb850", 0.75)]]
+			"carousel": return [[Vector2(0, -70), 190.0, Color("ffc46a", 0.42)], [Vector2(-90, -140), 40.0, Color("ffdf9a", 0.5)], [Vector2(0, -140), 40.0, Color("ffdf9a", 0.5)], [Vector2(90, -140), 40.0, Color("ffdf9a", 0.5)]]
+			"bigtop": return [[Vector2(0, -36), 130.0, Color("ffb25a", 0.6)], [Vector2(0, -205), 60.0, Color("ffdf9a", 0.4)]]
+			"stall": return [[Vector2(0, -58), 105.0, Color("ffbe66", 0.46)]]
+		return []
 
 	func visual_rect() -> Rect2:
 		match kind:
@@ -262,6 +366,9 @@ class FairProp extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
+		if _page != null:
+			_page.show_on(self)
+			return
 		match kind:
 			"carousel": _draw_carousel()
 			"bigtop": _draw_bigtop()
@@ -269,10 +376,15 @@ class FairProp extends Node2D:
 			"post": _draw_post()
 
 	func _draw_carousel() -> void:
-		DrawShapes.oval(self, Vector2(6, 4), Vector2(124, 30), Color(0.2, 0.18, 0.1, 0.2))
+		Painted.shadow(self, Vector2(6, 4), Vector2(124, 30), Color(0.2, 0.18, 0.1, 0.2))
 		DrawShapes.oval(self, Vector2(0, -10), Vector2(112, 30), Color("6d4a35"))
 		DrawShapes.oval(self, Vector2(0, -16), Vector2(108, 28), Color("d9b77d"))
-		draw_line(Vector2(0, -16), Vector2(0, -150), Color("caa45c"), 8, true)
+		for bulb in range(22):
+			var rim := Vector2.from_angle(bulb * PI / 21.0) * Vector2(108, 28) + Vector2(0, -13)
+			draw_circle(rim, 3.0, Color("ffe9a8") if (bulb + int(_phase * 3.0)) % 2 else Color("d9844a"))
+		Painted.fade_rect(self, Rect2(-17, -148, 34, 132), Color("8f3f46"), Color("c9695a"))
+		for mirror in range(4):
+			draw_colored_polygon(PackedVector2Array([Vector2(0, -140 + mirror * 30), Vector2(10, -126 + mirror * 30), Vector2(0, -112 + mirror * 30), Vector2(-10, -126 + mirror * 30)]), Color("bfe0e6"))
 		# Horses ride round on their poles, a gentle bob each.
 		for index in range(6):
 			var angle: float = _phase * 0.9 + index * TAU / 6.0
@@ -280,10 +392,7 @@ class FairProp extends Node2D:
 			var bob: float = sin(_phase * 3.0 + index) * 4.0
 			draw_line(at + Vector2(0, -122), at + Vector2(0, -10), Color("e8d29a"), 2, true)
 			var coat: Color = [Color("f2ece0"), Color("c88b5a"), Color("6f6a7a")][index % 3]
-			draw_rect(Rect2(at + Vector2(-13, -48 + bob), Vector2(26, 12)), coat)
-			draw_rect(Rect2(at + Vector2(9, -60 + bob), Vector2(7, 14)), coat)
-			draw_line(at + Vector2(-9, -36 + bob), at + Vector2(-11, -24 + bob), coat.darkened(0.3), 2)
-			draw_line(at + Vector2(9, -36 + bob), at + Vector2(11, -24 + bob), coat.darkened(0.3), 2)
+			_draw_horse(at + Vector2(0, -42 + bob), coat, [Color("c2486a"), Color("3f7fa8"), Color("d9a83a")][index % 3])
 		var roof := PackedVector2Array([Vector2(-122, -140), Vector2(0, -200), Vector2(122, -140)])
 		draw_colored_polygon(roof, Color("9d3b3f"))
 		for stripe in range(6):
@@ -294,40 +403,90 @@ class FairProp extends Node2D:
 			draw_circle(Vector2(-107 + scallop * 30.5, -140), 15.0, Color("9d3b3f") if scallop % 2 else Color("efe1c0"))
 		draw_circle(Vector2(0, -204), 7, Color("f0c75e"))
 
+	func _draw_horse(at: Vector2, coat: Color, saddle: Color) -> void:
+		for leg in [[-10, -15, 10], [-6, -4, 12], [8, 14, 9], [11, 8, 13]]:
+			draw_line(at + Vector2(leg[0], 3), at + Vector2(leg[1], 6 + leg[2]), coat.darkened(0.22), 3.0, true)
+		draw_line(at + Vector2(-13, -3), at + Vector2(-20, 7), coat.darkened(0.45), 4.0, true)
+		DrawShapes.oval(self, at, Vector2(15, 7.5), coat)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(6, 2), at + Vector2(12, -17), at + Vector2(19, -15), at + Vector2(15, 1)]), coat)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(11, -19), at + Vector2(16, -21), at + Vector2(26, -12), at + Vector2(23, -8), at + Vector2(13, -11)]), coat.lightened(0.08))
+		draw_line(at + Vector2(12, -20), at + Vector2(6, -3), coat.darkened(0.45), 3.6, true)
+		draw_circle(at + Vector2(18, -15), 1.1, Color("2a2230"))
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-7, -8), at + Vector2(5, -8), at + Vector2(4, 3), at + Vector2(-6, 3)]), saddle)
+		draw_line(at + Vector2(-7, -7), at + Vector2(5, -7), Color("f0d27a"), 1.6, true)
+
 	func _draw_bigtop() -> void:
-		DrawShapes.oval(self, Vector2(0, 6), Vector2(214, 20), Color(0.2, 0.15, 0.1, 0.22))
-		var wall := PackedVector2Array([Vector2(-200, 0), Vector2(-185, -110), Vector2(185, -110), Vector2(200, 0)])
-		draw_colored_polygon(wall, Color("b8433f"))
-		for stripe in range(10):
-			if stripe % 2 == 0:
-				var x0: float = -200.0 + stripe * 40.0
-				draw_colored_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x0 + 2, -110), Vector2(x0 + 38, -110), Vector2(x0 + 40, 0)]), Color("f1e3c4"))
-		# The entrance flaps are drawn open, framing the ring in front.
-		draw_colored_polygon(PackedVector2Array([Vector2(-50, 0), Vector2(0, -95), Vector2(50, 0)]), Color("3a2630"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-210, -100), Vector2(0, -205), Vector2(210, -100)]), Color("a73a3a"))
-		for stripe in range(7):
-			if stripe % 2 == 1:
-				var x0: float = -210.0 + stripe * 60.0
-				draw_colored_polygon(PackedVector2Array([Vector2(x0, -100), Vector2(0, -205), Vector2(x0 + 60, -100)]), Color("f1e3c4"))
-		draw_line(Vector2(0, -205), Vector2(0, -235), Color("6b5a43"), 4)
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -235), Vector2(26, -228), Vector2(0, -220)]), Color("f0c75e"))
+		var red := Color("b23c3c")
+		var cream := Color("f3e6c8")
+		Painted.shadow(self, Vector2(6, 6), Vector2(236, 28), Color(0.2, 0.15, 0.1, 0.28))
+		for side in [-1.0, 1.0]:
+			draw_line(Vector2(side * 196, -100), Vector2(side * 238, 6), Color("d9c493"), 1.6, true)
+		for stripe in range(20):
+			var tint: Color = red if stripe % 2 else cream
+			var top: float = -188.0 + stripe * 18.8
+			var foot: float = -200.0 + stripe * 20.0
+			draw_polygon(PackedVector2Array([Vector2(top, -112), Vector2(top + 18.8, -112), Vector2(foot + 20, 2), Vector2(foot, 2)]), PackedColorArray([tint.darkened(0.3), tint.darkened(0.3), tint, tint]))
+		# The entrance: warm light within, flaps tied back.
+		draw_polygon(PackedVector2Array([Vector2(-54, 2), Vector2(0, -100), Vector2(54, 2)]), PackedColorArray([Color("ffb45c"), Color("4a2236"), Color("ffb45c")]))
+		for side in [-1.0, 1.0]:
+			draw_colored_polygon(PackedVector2Array([Vector2(0, -104), Vector2(side * 66, 3), Vector2(side * 42, 3), Vector2(side * 34, -34)]), cream.darkened(0.08))
+			draw_line(Vector2(0, -104), Vector2(side * 34, -34), Color("c9a24f"), 3.0, true)
+			draw_circle(Vector2(side * 35, -34), 4.5, Color("f0c75e"))
+		var peak := Vector2(0, -212)
+		for stripe in range(14):
+			var tint: Color = red if stripe % 2 else cream
+			var left: float = -216.0 + stripe * 30.86
+			draw_polygon(PackedVector2Array([Vector2(left, -102), peak, Vector2(left + 30.86, -102)]), PackedColorArray([tint, tint.lightened(0.16), tint]))
+		draw_colored_polygon(PackedVector2Array([Vector2(40, -102), peak, Vector2(216, -102)]), Color(0.25, 0.08, 0.2, 0.18))
+		for scallop in range(14):
+			var tint: Color = red if scallop % 2 else cream
+			DrawShapes.oval(self, Vector2(-200.6 + scallop * 30.86, -101), Vector2(15.4, 13), tint)
+			draw_arc(Vector2(-200.6 + scallop * 30.86, -102), 12.5, 0.2, PI - 0.2, 10, Color("d9a84a"), 1.8, true)
+		draw_line(Vector2(-216, -103), Vector2(216, -103), Color("d9a84a"), 3.0, true)
+		draw_line(peak, peak + Vector2(0, -28), Color("6b5a43"), 4)
+		draw_colored_polygon(PackedVector2Array([peak + Vector2(1, -28), peak + Vector2(30, -20), peak + Vector2(20, -17), peak + Vector2(30, -12), peak + Vector2(1, -10)]), Color("f0c75e"))
 
 	func _draw_stall() -> void:
-		DrawShapes.oval(self, Vector2(8, 6), Vector2(88, 18), Color(0.2, 0.18, 0.1, 0.2))
-		for x in [-66, 66]:
-			draw_line(Vector2(x, 0), Vector2(x, -112), Color("5f4a35"), 6, true)
-		draw_rect(Rect2(-72, -38, 144, 38), Color("7d5c3b"))
-		draw_rect(Rect2(-68, -34, 136, 26), Color("b08a5a"))
+		var wood := Color("a77b4c")
+		var cream := Color("f3e6c8")
+		Painted.shadow(self, Vector2(10, 5), Vector2(98, 22), Color(0.2, 0.18, 0.1, 0.28))
+		Painted.fade_rect(self, Rect2(-64, -84, 128, 48), Color("3f2630"), Color("8a5a3c"))
+		for x in [-68, 68]:
+			draw_line(Vector2(x, 0), Vector2(x, -114), Color("3f3026"), 8, true)
+			draw_line(Vector2(x - 1, 0), Vector2(x - 1, -112), Color("8d6a48"), 4.4, true)
+		# Prizes hang at the back.
+		for index in range(5):
+			var at := Vector2(-44 + index * 22, -70 + (index % 2) * 5)
+			draw_line(at, at + Vector2(0, -12), Color("d9c493"), 1.0)
+			draw_circle(at + Vector2(0, 3), 5.4, [Color("e98aa0"), Color("8ab8e0"), Color("f2c84b")][index % 3])
+			draw_circle(at + Vector2(-4, -2), 2.4, [Color("e98aa0"), Color("8ab8e0"), Color("f2c84b")][index % 3])
+			draw_circle(at + Vector2(4, -2), 2.4, [Color("e98aa0"), Color("8ab8e0"), Color("f2c84b")][index % 3])
+		draw_rect(Rect2(-74, -38, 148, 40), Color("4f3826"))
+		for plank in range(7):
+			draw_rect(Rect2(-72 + plank * 20.7, -34, 19.4, 34), wood.lightened(0.05 * (plank * 3 % 4)))
+		for scallop in range(8):
+			DrawShapes.oval(self, Vector2(-63 + scallop * 18, -34), Vector2(9.4, 9), tint if scallop % 2 else cream)
+		draw_rect(Rect2(-79, -46, 158, 11), Color("4f3826"))
+		draw_rect(Rect2(-78, -46, 156, 7), Color("d9b27a"))
+		for index in range(7):
+			var at := Vector2(-54 + index * 18, -51)
+			draw_circle(at, 6.4, Color("8f3f34") if index % 2 else Color("b07a2a"))
+			draw_circle(at + Vector2(-0.8, -0.8), 5.0, Color("dc6f5a") if index % 2 else Color("eec460"))
+			draw_circle(at + Vector2(-2, -2.2), 1.5, Color(1, 1, 1, 0.7))
 		for index in range(6):
-			var x: float = -78.0 + index * 26.0
-			var cloth: Color = tint if index % 2 == 0 else Color("f1e3c4")
-			draw_colored_polygon(PackedVector2Array([Vector2(x + 8, -124), Vector2(x + 34, -124), Vector2(x + 28, -82), Vector2(x, -82)]), cloth)
-			DrawShapes.oval(self, Vector2(x + 13, -80), Vector2(13, 6), cloth)
-		for index in range(4):
-			draw_circle(Vector2(-40 + index * 26, -44), 7, Color("e9c46a") if index % 2 else Color("d9776a"))
+			var x: float = -80.0 + index * 26.7
+			var cloth: Color = tint if index % 2 == 0 else cream
+			draw_polygon(PackedVector2Array([Vector2(x + 10, -126), Vector2(x + 36.7, -126), Vector2(x + 26.7, -80), Vector2(x, -80)]), PackedColorArray([cloth.lightened(0.16), cloth.lightened(0.16), cloth.darkened(0.14), cloth.darkened(0.14)]))
+			DrawShapes.oval(self, Vector2(x + 13.3, -79), Vector2(13.3, 8), cloth.darkened(0.08))
+			draw_arc(Vector2(x + 13.3, -80), 11.0, 0.3, PI - 0.3, 10, Color("d9a84a"), 1.6, true)
 
 	func _draw_post() -> void:
-		draw_line(Vector2.ZERO, Vector2(0, -150), Color("5f4a35"), 6, true)
-		draw_line(Vector2(-2, -2), Vector2(-2, -148), Color("9a7a52"), 2, true)
-		draw_circle(Vector2(0, -150), 11, Color(0.95, 0.75, 0.35, 0.3))
-		draw_rect(Rect2(-6, -158, 12, 15), Color("f2b84b"))
+		Painted.shadow(self, Vector2(4, 1), Vector2(14, 6), Color(0.2, 0.18, 0.1, 0.28))
+		draw_line(Vector2.ZERO, Vector2(0, -150), Color("3f3026"), 7, true)
+		draw_line(Vector2(-1, -2), Vector2(-1, -148), Color("8d6a48"), 4, true)
+		for turn in range(9):
+			draw_line(Vector2(-3, -14 - turn * 15), Vector2(3, -20 - turn * 15), Color("d65a4a"), 2.4, true)
+		DrawShapes.oval(self, Vector2(0, -150), Vector2(10, 12), Color("d98f34"))
+		DrawShapes.oval(self, Vector2(0, -150), Vector2(6.4, 11), Color("ffe29a"))
+		draw_rect(Rect2(-6, -164, 12, 4), Color("4f3a28"))
+		draw_rect(Rect2(-5, -140, 10, 3), Color("4f3a28"))

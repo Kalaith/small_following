@@ -3,7 +3,7 @@ extends RefCounted
 ## range, only the name otherwise. Shared by Bramblewick's opponents, the fair's
 ## headliners and Quillmoor's debaters, who call it from their own _draw.
 
-const FILL := Color("44354c")
+const FILL := Color("33243f")
 const TITLE := Color("fff0ce")
 const DETAIL := Color("e8d4a9")
 
@@ -39,5 +39,9 @@ static func _width(text: String, font_size: int) -> float:
 static func _style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = FILL
-	style.set_corner_radius_all(7)
+	style.border_color = Color("c9a45c", 0.8)
+	style.set_border_width_all(1)
+	style.shadow_color = Color(0.05, 0.02, 0.1, 0.35)
+	style.shadow_size = 6
+	style.set_corner_radius_all(8)
 	return style

@@ -3,6 +3,8 @@ extends CharacterBody2D
 signal moved(distance: float, delta: float)
 
 const _Balance = preload("res://addons/hatchery/core/balance.gd")
+const Painted = preload("res://scripts/painted.gd")
+const FigureArt = preload("res://scripts/figure_art.gd")
 
 @export var movement_speed: float = 180.0
 @export var world_bounds: Rect2 = Rect2(55.0, 55.0, 1450.0, 990.0)
@@ -26,6 +28,10 @@ var walk_target: Vector2 = Vector2.ZERO
 var _blocked_seconds: float = 0.0
 const ARRIVAL_DISTANCE: float = 2.0
 const BLOCKED_SECONDS: float = 0.2
+
+
+func _init() -> void:
+	material = Painted.figure()
 
 
 func _physics_process(delta: float) -> void:
@@ -125,14 +131,10 @@ func _draw() -> void:
 		draw_arc(marker, 12.0, 0.0, TAU, 32, Color("ead4ff"), 2.0, true)
 		draw_circle(marker, 3.0, Color("ead4ff"))
 	if show_aura:
-		draw_circle(Vector2.ZERO, speaking_radius, Color(0.76, 0.65, 0.95, 0.035))
-		draw_arc(Vector2.ZERO, speaking_radius, 0.0, TAU, 72,
-			Color(0.65, 0.51, 0.83, 0.20), 1.0, true)
+		_draw_aura()
 
 	# Squashed circle forms a soft ground shadow; the character origin is its feet.
-	draw_set_transform(Vector2(0.0, 1.0), 0.0, Vector2(1.0, 0.32))
-	draw_circle(Vector2.ZERO, 23.0, Color(0.17, 0.13, 0.21, 0.22))
-	draw_set_transform(Vector2.ZERO)
+	FigureArt.shadow(self, 27)
 
 	# Keep both ends perpendicular to the same axis: a fixed horizontal base
 	# crossed the tip when turning and could make the polygon untriangulatable.
@@ -152,6 +154,7 @@ func _draw() -> void:
 		cloth_base + perpendicular * 10.0
 	]), Color("6f4593"))
 	draw_line(cloth_base, cloth_tip, Color("a57bbe"), 2.0, true)
+	draw_line(cloth_tip - perpendicular * 8.0, cloth_tip + perpendicular * 8.0, Color("d9b45a"), 1.6, true)
 
 	# Small boots, broad robe hem, and oversized hood keep the silhouette readable.
 	draw_circle(Vector2(-7.0, -1.0), 5.0, Color("372b43"))
@@ -166,8 +169,17 @@ func _draw() -> void:
 		Vector2(17.0, -7.0), Vector2(8.0, -4.0),
 		Vector2(0.0, -7.0), Vector2(-9.0, -4.0), Vector2(-17.0, -7.0)
 	]), Color("9670ad"))
-	draw_line(Vector2(-3.0, -28.0), Vector2(-7.0, -8.0), Color("b38dc6"), 2.0, true)
-	draw_line(Vector2(7.0, -28.0), Vector2(11.0, -8.0), Color("79578e"), 2.0, true)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(4.0, -37.0), Vector2(10.0, -37.0), Vector2(17.0, -7.0), Vector2(8.0, -4.0)
+	]), Color(0.24, 0.12, 0.34, 0.35))
+	draw_polyline(PackedVector2Array([Vector2(-16.0, -10.0), Vector2(-8.5, -7.0),
+		Vector2(0.0, -10.0), Vector2(7.5, -7.0), Vector2(16.0, -10.0)]), Color("d9b45a"), 1.8, true)
+	draw_line(Vector2(-3.0, -28.0), Vector2(-7.0, -11.0), Color("b38dc6"), 2.0, true)
+	draw_line(Vector2(7.0, -28.0), Vector2(11.0, -11.0), Color("79578e"), 2.0, true)
+	# The hood's drooping point trails the way the cloak does.
+	var droop: Vector2 = Vector2(9.0, -72.0) + Vector2(cloth_axis.x, 0.0) * _trail_length * 0.28 + wave * 0.5
+	draw_colored_polygon(PackedVector2Array([Vector2(-15.0, -56.0), droop, Vector2(17.5, -51.0)]), Color("51365f"))
+	draw_colored_polygon(PackedVector2Array([Vector2(-11.0, -56.0), droop + Vector2(-1.0, 3.0), Vector2(14.0, -53.0)]), Color("84609c"))
 	draw_circle(Vector2(0.0, -43.0), 20.0, Color("51365f"))
 	draw_circle(Vector2(-1.0, -45.0), 18.0, Color("9670ad"))
 	draw_arc(Vector2(-1.0, -45.0), 15.0, PI * 1.10, PI * 1.80, 20,
@@ -182,4 +194,19 @@ func _draw() -> void:
 	draw_circle(Vector2(4.5, -41.0) + eye_shift, 3.5, Color(0.99, 0.84, 0.52, 0.12))
 	draw_circle(Vector2(-4.5, -41.0) + eye_shift, 1.8, Color("ffe4a1"))
 	draw_circle(Vector2(4.5, -41.0) + eye_shift, 1.8, Color("ffe4a1"))
-	draw_circle(Vector2(0.0, -27.0), 3.0, Color("e5c889"))
+	draw_circle(Vector2(0.0, -27.0), 3.6, Color("8a6428"))
+	draw_circle(Vector2(0.0, -27.0), 2.8, Color("f0cf83"))
+
+
+## The reach of the cultist's voice: a violet pool with a ring of small runes.
+func _draw_aura() -> void:
+	Painted.glow(self, Vector2.ZERO, speaking_radius * 1.05, Color(0.72, 0.52, 1.0, 0.16))
+	draw_arc(Vector2.ZERO, speaking_radius, 0.0, TAU, 96, Color(0.60, 0.42, 0.86, 0.42), 1.6, true)
+	draw_arc(Vector2.ZERO, speaking_radius - 9.0, 0.0, TAU, 96, Color(0.60, 0.42, 0.86, 0.18), 1.0, true)
+	var turn: float = 0.0 if reduce_motion else Time.get_ticks_msec() * 0.00012
+	for index in range(24):
+		var out := Vector2.from_angle(turn + index * TAU / 24.0)
+		var at: Vector2 = out * (speaking_radius - 4.5)
+		draw_line(at - out * 2.6, at + out * 2.6, Color(0.60, 0.42, 0.86, 0.45), 1.2, true)
+		if index % 2 == 0:
+			draw_line(at, at + out.orthogonal() * 3.4, Color(0.60, 0.42, 0.86, 0.45), 1.2, true)

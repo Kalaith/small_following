@@ -73,8 +73,8 @@ func _draw() -> void:
 	var content: bool = defeated
 	var robe := Color("b49bd0") if content else Color(String(rules().coat))
 	var bob: float = sin(_phase * 2.0) * 1.0
-	DrawShapes.oval(self, Vector2.ZERO, Vector2(22, 8), Color(0.22, 0.2, 0.15, 0.25))
-	draw_colored_polygon(PackedVector2Array([Vector2(-14, -36 + bob), Vector2(14, -36 + bob), Vector2(22, -2), Vector2(-22, -2)]), robe)
+	FigureArt.shadow(self, 26)
+	FigureArt.robe(self, Vector2(14, -36), Vector2(22, -2), robe, bob)
 	# Ermine cape, a gold chain and the sceptre.
 	draw_rect(Rect2(-16, -38 + bob, 32, 7), Color("f4f0e8"))
 	for dot in [-11, -4, 4, 11]:
@@ -82,9 +82,7 @@ func _draw() -> void:
 	draw_arc(Vector2(0, -26 + bob), 8, 0.2, PI - 0.2, 10, Color("d9b45a"), 2, true)
 	draw_line(Vector2(20, 0), Vector2(26, -48), Color("c9a24f"), 3)
 	draw_circle(Vector2(26, -51), 4, Color("e0c06a"))
-	draw_circle(Vector2(0, -44 + bob), 11, Color("edc9a3"))
-	draw_circle(Vector2(-4, -44 + bob), 1.6, Color("51453f"))
-	draw_circle(Vector2(4, -44 + bob), 1.6, Color("51453f"))
+	FigureArt.face(self, Vector2(0, -44 + bob), 11, _phase)
 	draw_arc(Vector2(0, -36 + bob), 7, 0.3, PI - 0.3, 10, Color("e8e2d6"), 3, true)
 	draw_colored_polygon(PackedVector2Array([Vector2(-11, -51 + bob), Vector2(-11, -62 + bob), Vector2(-5, -56 + bob), Vector2(0, -65 + bob), Vector2(5, -56 + bob), Vector2(11, -62 + bob), Vector2(11, -51 + bob)]), Color("e0c06a"))
 	if content:
@@ -107,7 +105,7 @@ func _draw() -> void:
 
 ## The gilded throne, drawn behind him; it stands empty until he arrives.
 func _draw_throne() -> void:
-	DrawShapes.oval(self, Vector2(0, -2), Vector2(30, 10), Color(0.22, 0.2, 0.15, 0.2))
+	Painted.shadow(self, Vector2(0, -2), Vector2(30, 10), Color(0.22, 0.2, 0.15, 0.2))
 	draw_rect(Rect2(-26, -78, 52, 70), Color("b8913f"))
 	draw_rect(Rect2(-20, -72, 40, 58), Color("9b2f45"))
 	draw_rect(Rect2(-30, -20, 60, 16), Color("c9a24f"))

@@ -26,6 +26,15 @@ The project holds only the game: `project.godot`, `scenes/`, `scripts/`, `data/`
 - **No automated checks**: write no tests, scripts, fixtures or runners, and don't restore deleted ones. Verify with the parse/import check and by running the game (`Run.ps1`).
 - Analytics: the toolkit's `telemetry/signals_client.gd` (see `GODOT_TOOLKIT.md`), run by `scripts/analytics_wiring.gd` (a child of `main.gd`), sends anonymous play stats to Hatchery Signals (`apps/game_analytics`, live at `https://webhatchery.au/game_analytics`, the same endpoint for every build; the source is tagged per build). Config and the build's intake key are in `data/analytics.json` (listed in both presets' `include_filter`); the key is the one registered for `small_following` on the portal's Games page (`https://webhatchery.au/game_analytics/games`); rotating it there means rebuilding with the new key. Each round is a run: `run_started` when a round begins and `run_ended` when it stops (`finished`, `won`, or `abandoned` for the title), built by `scripts/run_report.gd` from area and upgrade ids, counts and flags only. Milestones come from the progression (`run_report.gd`), and `game_completed` when the Pope is won over in play. It is off headless, under any tools/ script (the capture tour), with saving off, `--no-save`/`--no-analytics`, and when the player switches off "Share anonymous play stats" (Settings, Display). Per the rule above there is no analytics check script.
 
+### Art
+
+All in-game art is drawn in code. Draw new pieces with the shared helpers so they match:
+
+- `painted.gd`: soft shadows and glows, and the ground, prop and figure shaders. `masonry.gd`: stone, tiles, windows, doors, ivy, paving. `figure_art.gd`: robes, faces, hair.
+- `sketch.gd` draws still art once into a texture. Maps, props and listeners use it: a twin of the node (`sketching = true`) paints, the shown node only draws the picture. Anything that changes during a round needs its own node (see `fair.gd` `_marks`) or a redraw of the twin (see `listener.gd` `CHANGING`).
+- `atmosphere.gd` holds each map's hour, weather and drifting things. A world or prop adds lamps with `lights()` and chimneys with `smoke()`. New maps need a `MOODS` entry.
+- Reduce motion must still all of it.
+
 ## Commit voice
 
 In this game, describe changes as felt in the village and the ritual, e.g. `Quillmoor University opens: bring the right argument (fourth map)`.
