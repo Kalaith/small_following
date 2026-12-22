@@ -221,10 +221,10 @@
     "start": [1120, 1430],
     "whispers": {"head_start": 0.4, "head_start_max": 0.85},
     "roles": {
-      "servant": {"conviction": 1400.0, "donation": 150, "reserved": false},
-      "courtier": {"conviction": 2300.0, "donation": 250, "reserved": false},
-      "noble": {"conviction": 4200.0, "donation": 500, "reserved": true},
-      "grandee": {"conviction": 7000.0, "donation": 900, "reserved": true}
+      "servant": {"conviction": 1400.0, "donation": 180, "reserved": false},
+      "courtier": {"conviction": 2300.0, "donation": 300, "reserved": false},
+      "noble": {"conviction": 4200.0, "donation": 600, "reserved": true},
+      "grandee": {"conviction": 7000.0, "donation": 1080, "reserved": true}
     },
     "people": {"Gardener": "servant", "Footman": "servant", "Musician": "servant", "Maid": "servant", "Cousin": "courtier", "Poet": "courtier", "Companion": "courtier", "Painter": "courtier", "Baroness": "noble", "Heir": "noble", "Dowager": "noble", "Duke": "grandee", "Duchess": "grandee", "Lord Chancellor": "grandee"},
     "zones": {"lawn": "Lower Lawn", "walk": "Rose Walk", "terrace": "Fountain Terrace", "orangery": "Orangery", "pavilion": "King's Pavilion"},
@@ -271,10 +271,10 @@
     "start": [1120, 1430],
     "round_seconds": 30.0,
     "roles": {
-      "pilgrim": {"conviction": 22000.0, "donation": 350, "plea": 100.0},
-      "brother": {"conviction": 36000.0, "donation": 550, "plea": 180.0},
-      "elder": {"conviction": 65000.0, "donation": 1000, "plea": 360.0},
-      "cardinal": {"conviction": 110000.0, "donation": 1800, "plea": 800.0}
+      "pilgrim": {"conviction": 22000.0, "donation": 600, "plea": 100.0},
+      "brother": {"conviction": 36000.0, "donation": 950, "plea": 180.0},
+      "elder": {"conviction": 65000.0, "donation": 1750, "plea": 360.0},
+      "cardinal": {"conviction": 110000.0, "donation": 3200, "plea": 800.0}
     },
     "people": {"Pilgrim": "pilgrim", "Penitent": "pilgrim", "Mendicant": "pilgrim", "Monk": "brother", "Nun": "brother", "Novice": "brother", "Scribe": "brother", "Herbalist": "brother", "Cellarer": "brother", "Prior": "elder", "Abbess": "elder", "Canon": "elder", "Cardinal": "cardinal"},
     "zones": {"gate": "Pilgrim Gate", "cloister": "Cloister", "garden": "Herb Garden", "terrace": "Abbey Terrace"},
