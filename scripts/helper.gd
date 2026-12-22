@@ -18,6 +18,8 @@ const MAX_STEP: float = 1.0 / 60.0
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
 
+## Where people carry no text (areas.gd `quiet`) a ring shows the listener's conviction instead.
+var show_caption: bool = true
 ## Tuning (main retunes it per area and upgrades) and robe colours (wear()).
 var walk_speed: float = Balance.number("helper.walk_speed")
 var phrase_seconds: float = Balance.number("helper.phrase_seconds")
@@ -225,11 +227,16 @@ func _draw() -> void:
 	if speaking and is_instance_valid(target_group):
 		var target: Vector2 = to_local(target_group.listeners[target_index].global_position)
 		draw_arc(target, 14, 0, TAU, 24, Color("e5d3f5"), 1.5, true)
+		if not show_caption:
+			var share: float = conviction / maxf(1.0, target_group.listener_conviction_required(target_index))
+			draw_arc(target, 14, -PI * 0.5, -PI * 0.5 + TAU * clampf(share, 0.0, 1.0), 24, sash, 3.5, true)
 		caption = "%s / %d of %d" % [title, int(conviction), int(target_group.listener_conviction_required(target_index))]
 		if not can_hear_me(target_group):
 			caption = "%s / not heard..." % title
 		draw_line(Vector2(-13, 9), Vector2(13, 9), robe.darkened(0.25), 3)
 		draw_line(Vector2(-13, 9), Vector2(-13 + 26 * phrase_elapsed / phrase_seconds, 9), sash, 3)
+	if not show_caption:
+		return
 	var font := ThemeDB.fallback_font
 	var width: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_rect(Rect2(-width * 0.5 - 5, -60, width + 10, 19), Color(0.16, 0.25, 0.22, 0.92))

@@ -128,6 +128,7 @@ func _tune_abbey() -> void:
 func _hire(robe: String) -> Node2D:
 	var created := Helper.new()
 	created.wear(robe)
+	created.show_caption = not Areas.is_quiet(game.progression.active_area)
 	var lore: Dictionary = Balance.dict("helper_lore")[robe]
 	created.title = String(lore.name)
 	created.role = String(lore.role)
