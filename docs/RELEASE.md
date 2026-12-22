@@ -107,6 +107,14 @@ possible if his conviction falls to roughly 210,000 or less, or his progress
 carries between rounds, or the round grows several times longer. Which lever
 to pull is the owner's retune.
 
+Retuned 23 December 2026: his conviction is 120,000 and he needs 16 advocates
+(13 with Open Doors). Measured with a full build and a scripted player moving at
+a fixed multiple of running speed, a stand-in for the dash, which it did not
+press: at 1.6x and 2x it won him in its first round, through the real ending; at
+plain running speed its best of six rounds was 113,000. At 1.6x, with his
+conviction uncapped, two rounds in four passed 120,000. No human has played it
+yet. The release build above predates this and other changes.
+
 Browser pass: the web build from the release commit, served locally, in
 Chrome: title, Play, tap-to-walk, Wellside neighbours recruited, round end and
 the ritual circle all worked; the console showed only the engine's start lines

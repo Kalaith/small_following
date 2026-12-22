@@ -289,7 +289,7 @@
     ],
     "wanderers": {"people": ["Pilgrim", "Penitent", "Pilgrim", "Mendicant", "Pilgrim", "Novice"]},
     "procession": {"walk_speed": 190.0, "rows": {"y": 365, "gap": 45, "step": 72, "counts": [9, 10, 11, 12]}},
-    "pope": {"at": [1120, 300], "conviction": 700000.0, "open_pleaders": 22, "reward": 30000, "coat": "f2eee6"},
+    "pope": {"at": [1120, 300], "conviction": 120000.0, "open_pleaders": 16, "reward": 30000, "coat": "f2eee6"},
     "fellowship": {"branches": ["helper", "market_follower", "fair_follower", "uni_assistant", "abbey_follower"], "ids": ["rose_trusted_2", "rose_trusted_4", "rose_trusted_5"]},
     "helper": {
       "teal": {"walk_speed": 170.0, "phrase_seconds": 1.0, "conviction_per_phrase": 150.0},
