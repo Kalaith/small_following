@@ -8,6 +8,7 @@ extends Node2D
 
 const Village = preload("res://scripts/village.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
+const Ground = preload("res://scripts/ground_detail.gd")
 ## Larger than the other maps, so the salons stand well apart.
 const WORLD_SIZE := Vector2(2240, 1560)
 const AREA_ID: String = "rosecourt"
@@ -33,9 +34,17 @@ const PROP_LAYOUT = [
 	{"kind": "roses", "at": Vector2(1867, 993)},
 	{"kind": "roses", "at": Vector2(230, 425)},
 	{"kind": "roses", "at": Vector2(1900, 1420)},
-	{"kind": "roses", "at": Vector2(1500, 330)},
+	{"kind": "roses", "at": Vector2(2080, 425)},
 	{"kind": "statue", "at": Vector2(2010, 510)},
 	{"kind": "statue", "at": Vector2(300, 1040)},
+	{"kind": "topiary", "at": Vector2(262, 210)},
+	{"kind": "topiary", "at": Vector2(830, 110)},
+	{"kind": "topiary", "at": Vector2(1410, 110)},
+	{"kind": "topiary", "at": Vector2(1978, 210)},
+	{"kind": "roses", "at": Vector2(560, 1010)},
+	{"kind": "roses", "at": Vector2(720, 1060)},
+	{"kind": "roses", "at": Vector2(1480, 1060)},
+	{"kind": "roses", "at": Vector2(1700, 700)},
 	{"kind": "tree", "at": Vector2(115, 200), "variant": 0},
 	{"kind": "tree", "at": Vector2(2125, 213), "variant": 1},
 	{"kind": "tree", "at": Vector2(100, 1432), "variant": 1},
@@ -46,8 +55,8 @@ const PROP_LAYOUT = [
 	{"kind": "bench", "at": Vector2(300, 1260)},
 	{"kind": "flowers", "at": Vector2(804, 1475), "variant": 0},
 	{"kind": "flowers", "at": Vector2(1436, 1475), "variant": 1},
-	{"kind": "flowers", "at": Vector2(546, 284), "variant": 1},
-	{"kind": "flowers", "at": Vector2(1780, 300), "variant": 0},
+	{"kind": "flowers", "at": Vector2(550, 292), "variant": 1},
+	{"kind": "flowers", "at": Vector2(1690, 292), "variant": 0},
 ]
 
 var _props_built: bool = false
@@ -84,6 +93,15 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 1150, WORLD_SIZE.x, 410), Color("9ab575"))
 	for stripe in range(0, int(WORLD_SIZE.x), 130):
 		draw_rect(Rect2(stripe, 1150, 65, 410), Color("a3bd7e"))
+	# Two formal lawns flank the pavilion's stair; petals and daisies soften the grass.
+	for lawn in [Rect2(300, 90, 500, 390), Rect2(1440, 90, 500, 390)]:
+		Ground.formal_lawn(self, lawn, Color("94ad70"), Color("9db879"), Color("b4a88c"), Color("d9cfb6"))
+	Ground.tufts(self, Rect2(20, 600, 2200, 530), 210, 11, Color("7c9659"), Color("f1ead8"))
+	Ground.tufts(self, Rect2(20, 1190, 2200, 350), 150, 12, Color("83a061"), Color("e8a9b8"))
+	Ground.stepping_stones(self, Vector2(290, 790), Vector2(460, 915), Color("cfc4a8"))
+	Ground.stepping_stones(self, Vector2(1850, 830), Vector2(1960, 1090), Color("cfc4a8"))
+	Ground.stepping_stones(self, Vector2(430, 1340), Vector2(1030, 1390), Color("cfc4a8"))
+	Ground.stepping_stones(self, Vector2(1210, 1390), Vector2(1810, 1340), Color("cfc4a8"))
 	# The Rose Walk: a gravel path from the gate to the fountain and on up to the pavilion.
 	draw_rect(Rect2(1050, 570, 140, 990), Color("b8a98a"))
 	draw_rect(Rect2(1060, 570, 120, 990), Color("d6c9a8"))

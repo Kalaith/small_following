@@ -8,6 +8,7 @@ extends Node2D
 
 const Village = preload("res://scripts/village.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
+const Ground = preload("res://scripts/ground_detail.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 ## As large as Rosecourt, so the terrace has room for a whole procession.
 const WORLD_SIZE := Vector2(2240, 1560)
@@ -36,11 +37,12 @@ const PROP_LAYOUT = [
 	{"kind": "cypress", "at": Vector2(1860, 1440)},
 	{"kind": "cross", "at": Vector2(1850, 1250)},
 	{"kind": "cross", "at": Vector2(260, 1030)},
-	{"kind": "cross", "at": Vector2(2010, 480)},
-	{"kind": "statue", "at": Vector2(180, 470)},
+	{"kind": "cross", "at": Vector2(2030, 430)},
+	{"kind": "statue", "at": Vector2(210, 430)},
 	{"kind": "tent", "at": Vector2(380, 1370)},
 	{"kind": "tent", "at": Vector2(740, 1420)},
 	{"kind": "tent", "at": Vector2(1400, 1420)},
+	{"kind": "tent", "at": Vector2(2020, 1310)},
 	{"kind": "tree", "at": Vector2(115, 200), "variant": 0},
 	{"kind": "tree", "at": Vector2(2125, 213), "variant": 1},
 	{"kind": "tree", "at": Vector2(100, 1432), "variant": 1},
@@ -106,6 +108,20 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 1150, WORLD_SIZE.x, 410), Color("a39b6c"))
 	for stripe in range(0, int(WORLD_SIZE.x), 130):
 		draw_rect(Rect2(stripe, 1150, 65, 410), Color("a9a173"))
+	# Weeds in the terrace's joints, garth lawns below it, and a yard worn by camps.
+	Ground.tufts(self, Rect2(20, 60, 2200, 500), 70, 21, Color("9aa58a"))
+	Ground.tufts(self, Rect2(20, 600, 2200, 530), 210, 22, Color("7c9659"), Color("f1ead8"))
+	Ground.tufts(self, Rect2(20, 1190, 2200, 350), 150, 23, Color("8a8455"))
+	for side in [Rect2(60, 330, 300, 190), Rect2(1880, 330, 300, 190)]:
+		Ground.formal_lawn(self, side, Color("94ad70"), Color("9db879"), Color("a39c8b"), Color("b9b09a"))
+	for bed in [Rect2(1620, 950, 90, 86), Rect2(1730, 950, 90, 86), Rect2(1840, 950, 90, 86)]:
+		Ground.herb_bed(self, bed, Color("5f8a4a"))
+	for bed in [Rect2(400, 985, 100, 86), Rect2(520, 985, 100, 86)]:
+		Ground.herb_bed(self, bed, Color("7a8f45"))
+	Ground.stepping_stones(self, Vector2(300, 800), Vector2(460, 915), Color("cfc4a8"))
+	Ground.stepping_stones(self, Vector2(1960, 840), Vector2(1840, 905), Color("cfc4a8"))
+	for fire in [Vector2(560, 1440), Vector2(1560, 1440), Vector2(1960, 1370)]:
+		Ground.camp_fire(self, fire)
 	# The Pilgrim Way: a gravel road from the gate to the well and on up the stair.
 	draw_rect(Rect2(1050, 570, 140, 990), Color("b8a98a"))
 	draw_rect(Rect2(1060, 570, 120, 990), Color("d6c9a8"))
