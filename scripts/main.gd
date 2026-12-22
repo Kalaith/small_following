@@ -1,6 +1,6 @@
 extends Node2D
 ## Movement remains independent of round state and the ritual overlay.
-const Gathering = preload("res://scripts/gathering.gd")
+const Areas = preload("res://scripts/areas.gd")
 const Progression = preload("res://scripts/progression.gd")
 const RitualScreen = preload("res://scripts/ritual_screen.gd")
 const Encounter = preload("res://scripts/encounter.gd")
@@ -12,13 +12,10 @@ const TitleScreen = preload("res://scripts/title_screen.gd")
 const Wanderers = preload("res://scripts/wanderers.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Fair = preload("res://scripts/fair.gd")
-const FairBoss = preload("res://scripts/fair_boss.gd")
 const FairDirector = preload("res://scripts/fair_director.gd")
 const University = preload("res://scripts/university.gd")
-const UniBoss = preload("res://scripts/uni_boss.gd")
 const Rosecourt = preload("res://scripts/rosecourt.gd")
 const Abbey = preload("res://scripts/abbey.gd")
-const AbbeyRules = preload("res://scripts/abbey_rules.gd")
 const EndingScreen = preload("res://scripts/ending_screen.gd")
 const VillageHud = preload("res://scripts/village_hud.gd")
 const AreaBuilder = preload("res://scripts/area_builder.gd")
@@ -27,7 +24,6 @@ const BossRoster = preload("res://scripts/boss_roster.gd")
 const SettingsWiring = preload("res://scripts/settings_wiring.gd")
 const AnalyticsWiring = preload("res://scripts/analytics_wiring.gd")
 const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
-const START_POSITION := Vector2(780, 680)
 ## Gatherings, merchants, opponents' villagers and the round length are balance
 ## data in data/balance.json; Bramblewick crowds are small huddles of three or
 ## four. Indices of the opening three are stable for tests/tools.
@@ -161,44 +157,16 @@ func _ready() -> void:
 
 
 func area_start_position() -> Vector2:
-	if progression.active_area == Fair.AREA_ID:
-		return Fair.start_position()
-	if progression.active_area == University.AREA_ID:
-		return University.start_position()
-	if progression.active_area == Rosecourt.AREA_ID:
-		return Rosecourt.start_position()
-	if progression.active_area == Abbey.AREA_ID:
-		return Abbey.start_position()
-	return Market.START_POSITION if progression.active_area == "bellmarket" else START_POSITION
+	return Areas.start_position(progression.active_area)
 
 
 func travel_to(area_id: String, bypass_unlock: bool = false) -> bool:
 	if round_active or not catalog_ready:
 		return false
-	var layouts: Array[Dictionary] = []
-	if area_id == "bellmarket":
-		layouts = Market.group_layout()
-	elif area_id == Fair.AREA_ID:
-		for entry in Balance.list("fair.groups") + Balance.list("fair.fan_groups"):
-			layouts.append({"profiles": Fair.profiles(entry.people)})
-	elif area_id == University.AREA_ID:
-		for entry in Balance.list("university.groups") + Balance.list("university.follower_groups"):
-			layouts.append({"profiles": University.profiles(entry.people)})
-	elif area_id == Rosecourt.AREA_ID:
-		for entry in Balance.list("rosecourt.salons"):
-			layouts.append({"profiles": Rosecourt.profiles(entry.people)})
-	elif area_id == Abbey.AREA_ID:
-		for entry in Balance.list("abbey.groups"):
-			layouts.append({"profiles": Abbey.profiles(entry.people)})
-	if not layouts.is_empty():
-		for entry in layouts:
-			var probe := Gathering.new()
-			probe.listener_profiles.assign(entry.profiles)
-			var error: String = probe.validate_profiles()
-			probe.free()
-			if not error.is_empty():
-				progression.last_error = error
-				return false
+	var error: String = area.validate(area_id) if area_id in Areas.IDS else ""
+	if not error.is_empty():
+		progression.last_error = error
+		return false
 	if not progression.try_travel(area_id, bypass_unlock):
 		# Reveal the existing error panel instead of leaving it behind the travel modal.
 		ritual_screen.dismiss_demo_message()
@@ -224,11 +192,11 @@ func _configure_destination() -> void:
 	var index: int = Progression.AREA_IDS.find(progression.active_area)
 	if index + 1 < Progression.AREA_IDS.size() and not progression.catalog_for_area(Progression.AREA_IDS[index + 1]).is_empty():
 		var next: String = Progression.AREA_IDS[index + 1]
-		ritual_screen.configure_destination(next, Progression.AREA_TITLES[next])
+		ritual_screen.configure_destination(next, Areas.title(next))
 	else:
 		ritual_screen.configure_destination()
 	if index > 0:
-		ritual_screen.configure_return(Progression.AREA_IDS[index - 1], Progression.AREA_TITLES[Progression.AREA_IDS[index - 1]])
+		ritual_screen.configure_return(Progression.AREA_IDS[index - 1], Areas.title(Progression.AREA_IDS[index - 1]))
 	else:
 		ritual_screen.configure_return()
 
@@ -261,7 +229,8 @@ func show_title() -> void:
 	hud_layout.hide()
 	settings_button.hide()
 	title_screen.unlocked = title_screen.unlocked or progression.level_select_unlocked
-	title_screen.configure(progression.active_area, progression.is_area_unlocked("bellmarket"), progression.has_progress(), progression.is_area_unlocked(Fair.AREA_ID), progression.is_area_unlocked(University.AREA_ID), progression.is_area_unlocked(Rosecourt.AREA_ID), progression.is_area_unlocked(Abbey.AREA_ID))
+	var open_areas: Array[String] = Areas.IDS.filter(progression.is_area_unlocked)
+	title_screen.configure(progression.active_area, open_areas, progression.has_progress())
 	title_screen.show()
 	if not progression.last_error.is_empty():
 		title_screen.show_error(progression.last_error)
@@ -530,18 +499,10 @@ func toggle_argument(argument: String) -> bool:
 	if round_active or progression.active_area != University.AREA_ID:
 		return false
 	var changed: bool = progression.toggle_argument(argument)
-	_refresh_faculty_rule()
+	area.configure_audiences()
 	ritual_screen.update_state(round_recruits)
 	_update_hud()
 	return changed
-
-
-func _refresh_faculty_rule() -> void:
-	for group in audiences():
-		group.configure_market(progression)
-	if is_instance_valid(uni_boss):
-		uni_boss.prepared_from(progression)
-		uni_boss.queue_redraw()
 
 
 func _on_recruited(donation: int) -> void:
@@ -563,63 +524,7 @@ func purchase_upgrade(id: String, expected_rank: int = -1) -> bool:
 func apply_upgrades() -> void:
 	player.movement_speed = Balance.number("round.base_run_speed") * progression.run_multiplier()
 	player.dash_enabled = progression.dash_unlocked()
-	if progression.active_area == Fair.AREA_ID:
-		var group_count: int = groups.size()
-		area.add_stage_gatherings()
-		if groups.size() != group_count:
-			area.scatter_wanderers()
-		_apply_helper()
-		return
-	if progression.active_area == University.AREA_ID:
-		var group_count: int = groups.size()
-		area.add_stage_gatherings()
-		if groups.size() != group_count:
-			area.scatter_wanderers()
-		# A new slot never changes the loadout, but locks are re-read anyway.
-		_refresh_faculty_rule()
-		_apply_helper()
-		return
-	if progression.active_area == Abbey.AREA_ID:
-		if is_instance_valid(abbey_procession):
-			abbey_procession.refresh()
-		_apply_helper()
-		return
-	if progression.active_area == Rosecourt.AREA_ID:
-		# Ranks change head starts, threads and who is trusted, so locks are re-read.
-		for group in audiences():
-			group.configure_market(progression)
-		if is_instance_valid(rose_court):
-			rose_court.reset_round()
-		_apply_helper()
-		return
-	if progression.active_area == "bellmarket":
-		for group in groups:
-			group.configure_market(progression)
-		for wanderer in wanderers:
-			wanderer.configure_market(progression)
-		area.sync_market_wanderers()
-		_apply_helper()
-		return
-	var group_count: int = groups.size()
-	for entry in Balance.list("village.invited_gatherings"):
-		if progression.has_unlock(entry.key) and not added_gatherings.has(entry.key):
-			area.add_gathering(entry.title, Balance.vec(entry.at), false, int(entry.count))
-			added_gatherings[entry.key] = true
-	if progression.has_unlock("merchant_unlock") and not added_gatherings.has("merchant_unlock"):
-		var merchants: Dictionary = Balance.dict("village.merchants")
-		area.add_gathering(merchants.title, Balance.vec(merchants.at), true)
-		added_gatherings["merchant_unlock"] = true
-	area.add_stage_gatherings()
-	# Purchases happen between rounds, so moving wanderers off a new group is safe.
-	if groups.size() != group_count:
-		area.scatter_wanderers()
-	for group in groups:
-		if group.npc_type == "merchant":
-			group.donation = progression.merchant_donation()
-	_apply_helper()
-
-
-func _apply_helper() -> void:
+	area.apply_upgrades()
 	crew.apply()
 
 
@@ -652,7 +557,7 @@ func _begin_round(increment: bool) -> void:
 	nearest_group = null
 	round_active = true
 	# Opponents convinced last round send their villagers from this round on.
-	area.add_stage_gatherings()
+	area.add_unlocked_gatherings()
 	for group in audiences():
 		group.reset_round()
 	if is_instance_valid(rose_court):

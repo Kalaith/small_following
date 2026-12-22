@@ -6,9 +6,9 @@ param(
 # (the newest 4.7.x in Program Files unless -GodotExe says otherwise).
 #
 # Headless checks: from PowerShell pass an array, e.g.
-#   .\Run.ps1 -GameArgs @('--headless','--audio-driver','Dummy','--script','res://tools/sim_checks.gd')
+#   .\Run.ps1 -GameArgs @('--headless','--audio-driver','Dummy','--script','res://tools/<script>.gd')
 # From bash, call the console executable directly instead:
-#   "/c/Program Files/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --headless --script res://tools/sim_checks.gd
+#   "/c/Program Files/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --headless --script res://tools/<script>.gd
 # `powershell -File Run.ps1 -GameArgs '--headless','--x'` hands this script one
 # comma-joined string; it is split back below so --headless is not lost (which
 # would open a game window instead).

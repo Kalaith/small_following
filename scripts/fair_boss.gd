@@ -9,6 +9,7 @@ signal phrase_spoken
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const SpeechCap = preload("res://scripts/speech_cap.gd")
+const BossCard = preload("res://scripts/boss_card.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
@@ -216,7 +217,6 @@ func _draw_ringmaster(color: Color, bob: float) -> void:
 
 
 func _draw_caption(data: Dictionary) -> void:
-	var font := ThemeDB.fallback_font
 	var title: String = String(data.title)
 	var detail: String = "%d / %d conviction" % [int(progress), int(data.conviction)]
 	if defeated:
@@ -228,20 +228,12 @@ func _draw_caption(data: Dictionary) -> void:
 	if not defeated and data.has("show"):
 		detail += " / SHOW!" if show_on else " / show in %ds" % ceili(maxf(next_show_in, 0.0))
 	var hint_text: String = hint(data) if not defeated else ""
-	var width: float = maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x, font.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
-	width = maxf(width, font.get_string_size(hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 24
 	var top: float = -168.0 if data.has("hoops") else -150.0
 	if not listening and not defeated:
-		_draw_name_tag(title, top + 36.0)
+		BossCard.draw_name_tag(self, title, top + 36.0)
 	else:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("44354c")
-		style.set_corner_radius_all(7)
-		draw_style_box(style, Rect2(-width * 0.5, top, width, 66 if not hint_text.is_empty() else 46))
-		draw_string(font, Vector2(-width * 0.5 + 12, top + 20), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("fff0ce"))
-		draw_string(font, Vector2(-width * 0.5 + 12, top + 39), detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("e8d4a9"))
-		if not hint_text.is_empty():
-			draw_string(font, Vector2(-width * 0.5 + 12, top + 58), hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("ffd0c0") if viewer_interest < distraction() else Color("fff0ce"))
+		var left: float = BossCard.draw_card(self, top, title, detail, hint_text)
+		BossCard.draw_hint(self, Vector2(left, top + 58), hint_text, Color("ffd0c0") if viewer_interest < distraction() else BossCard.TITLE)
 	if defeated:
 		return
 	draw_arc(Vector2.ZERO, 28, 0, TAU, 40, Color("ffd36b") if listening and not deaf else Color("e9cc8f"), 2, true)
@@ -254,14 +246,3 @@ func _draw_caption(data: Dictionary) -> void:
 		draw_style_box(bubble, Rect2(8, -82, 30, 16))
 		for dot in range(3):
 			draw_circle(Vector2(16 + dot * 7, -74), 1.8, Color("6a6070"))
-
-
-## Out of speaking range a boss shows only its name; the full card appears in range.
-func _draw_name_tag(title: String, top: float) -> void:
-	var font := ThemeDB.fallback_font
-	var width: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 24
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("44354c")
-	style.set_corner_radius_all(7)
-	draw_style_box(style, Rect2(-width * 0.5, top, width, 30))
-	draw_string(font, Vector2(-width * 0.5 + 12, top + 21), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("fff0ce"))

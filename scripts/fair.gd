@@ -41,27 +41,6 @@ var bravo_left: float = 0.0
 var show_rings: Array[Dictionary] = []
 
 
-static func profile(person: String) -> Dictionary:
-	var npc_type: String = String(Balance.dict("fair.people")[person])
-	var role: Dictionary = Balance.dict("fair.roles")[npc_type]
-	return {"role": person, "npc_type": npc_type, "conviction_required": float(role.conviction), "donation": int(role.donation), "requires": ""}
-
-
-static func profiles(people: Array) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for person in people:
-		result.append(profile(String(person)))
-	return result
-
-
-static func start_position() -> Vector2:
-	return Balance.vec(Balance.value("fair.start"))
-
-
-static func zone_title(zone: String) -> String:
-	return String(Balance.dict("fair.zones").get(zone, zone))
-
-
 ## Whether a show with this schedule is running `clock` seconds into the round.
 static func show_running(show: Dictionary, clock: float) -> bool:
 	var start: float = float(show.start)

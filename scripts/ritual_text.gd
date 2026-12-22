@@ -3,6 +3,7 @@ extends RefCounted
 
 const Progression = preload("res://scripts/progression.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Preview = preload("res://scripts/progression_preview.gd")
 const SpeechCap = preload("res://scripts/speech_cap.gd")
 const RoseText = preload("res://scripts/ritual_rose_text.gd")
 const AbbeyText = preload("res://scripts/ritual_abbey_text.gd")
@@ -16,7 +17,7 @@ static func branch_name(branch: String) -> String:
 static func effect_text(progression: Progression, by_id: Dictionary, id: String, branch: String, complete: bool) -> String:
 	if not is_instance_valid(progression):
 		return ""
-	var preview: Dictionary = progression.effect_preview(id)
+	var preview: Dictionary = Preview.build(progression, id)
 	var current: Dictionary = preview.get("current", {})
 	var next: Dictionary = preview.get("next", {})
 	if branch.begins_with("fair_"):

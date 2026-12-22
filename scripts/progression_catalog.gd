@@ -3,6 +3,8 @@ extends RefCounted
 ## stay in their own area, unlocks that appear once and an acyclic prerequisite
 ## graph. Returns the normalized definitions, or the reason they were refused.
 
+const Areas = preload("res://scripts/areas.gd")
+
 
 static func parse(p: RefCounted, raw: Variant) -> Variant:
 	if not raw is Dictionary or raw.get("schema_version") != 1 or not raw.get("upgrades") is Array:
@@ -90,9 +92,10 @@ static func parse(p: RefCounted, raw: Variant) -> Variant:
 			for effect in rank_effect:
 				if effect in ["merchant_donation_add", "market_guild_donation_add", "market_patron_donation_add"] and not p._integer_between(rank_effect[effect], 1, 100):
 					return "Donation bonuses must be whole numbers: " + entry.id
-				for owner in p.AREA_EFFECT_PREFIXES:
-					if effect.begins_with(p.AREA_EFFECT_PREFIXES[owner]) and entry.area != owner:
-						return "Effects named %s* belong to %s: %s" % [p.AREA_EFFECT_PREFIXES[owner], p.AREA_TITLES[owner], entry.id]
+				for owner in Areas.IDS:
+					var prefix: String = Areas.words(owner, "effects")
+					if not prefix.is_empty() and effect.begins_with(prefix) and entry.area != owner:
+						return "Effects named %s* belong to %s: %s" % [prefix, Areas.title(owner), entry.id]
 				if effect in p.WHOLE_FAIR_KEYS and not p._integer_between(rank_effect[effect], 1, 100):
 					return "Interest and Distraction effects must be whole numbers: " + entry.id
 				if effect in p.WHOLE_UNI_KEYS and not p._integer_between(rank_effect[effect], 1, 100):

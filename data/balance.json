@@ -10,6 +10,7 @@
     "max_phrases_per_second": 20.0
   },
   "village": {
+    "start": [780, 680],
     "listener": {"conviction": 3.0, "donation": 3},
     "rebuttal_reset_seconds": 0.5,
     "gatherings": [
@@ -47,6 +48,7 @@
     ]
   },
   "market": {
+    "start": [780, 680],
     "roles": {
       "ordinary": {"conviction": 24.0, "donation": 10, "requires": ""},
       "guild": {"conviction": 48.0, "donation": 30, "requires": "market_guild_unlock"},

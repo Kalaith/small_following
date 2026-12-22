@@ -22,7 +22,7 @@ func place() -> void:
 	var detail_x: float = screen._detail_x
 	var column_right: float = screen._column_right
 	screen.graph.position = Vector2(24, 184)
-	screen.graph.size = Vector2(maxf(280.0, column_right - 24.0), maxf(280.0, size.y - 304.0 - (CARD_ROW if screen.uni_circle else 0.0)))
+	screen.graph.size = Vector2(maxf(280.0, column_right - 24.0), maxf(280.0, size.y - 304.0 - (CARD_ROW if screen.circle_area == "university" else 0.0)))
 	# Quillmoor's argument cards sit directly under the circle they change.
 	screen.argument_cards.position = Vector2(margin, screen.graph.position.y + screen.graph.size.y + 4.0)
 	screen.argument_cards.size = Vector2(column_right - margin, CARD_ROW - 8.0)
@@ -67,7 +67,7 @@ func place_footer() -> void:
 	screen.return_area_button.size = Vector2(200, 36)
 	var legend: Label = screen._legend_label
 	legend.text = "Diamond: locked   /   Hollow: needs resources   /   +: ready   /   Check: complete"
-	legend.position = Vector2(256 if screen.away_circle else 40, size.y - 50)
+	legend.position = Vector2(256 if screen.circle_area != "bramblewick" else 40, size.y - 50)
 	legend.size = Vector2(screen._column_right - legend.position.x, 36)
 	var message_height: float = 390 if not screen._destination_id.is_empty() else 332
 	screen._demo_panel.custom_minimum_size = Vector2(minf(600, size.x - 80), message_height)

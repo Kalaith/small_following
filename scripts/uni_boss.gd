@@ -10,6 +10,7 @@ signal phrase_spoken
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const SpeechCap = preload("res://scripts/speech_cap.gd")
+const BossCard = preload("res://scripts/boss_card.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 const ArgumentBadge = preload("res://scripts/argument_badge.gd")
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
@@ -176,7 +177,6 @@ func prepared_from(progression) -> void:
 
 
 func _draw_caption(data: Dictionary, override: String) -> void:
-	var font := ThemeDB.fallback_font
 	var title: String = String(data.title)
 	var detail: String = override
 	if detail.is_empty():
@@ -188,34 +188,16 @@ func _draw_caption(data: Dictionary, override: String) -> void:
 		elif rebuttals_left > 0:
 			detail += " / %d rebuttal%s" % [rebuttals_left, "" if rebuttals_left == 1 else "s"]
 	if override.is_empty() and not listening and not defeated:
-		_draw_name_tag(title, -132.0)
+		BossCard.draw_name_tag(self, title, -132.0)
 		return
 	var hint_text: String = hint(data) if not defeated else ""
-	var width: float = maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x, font.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
-	width = maxf(width, font.get_string_size(hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20.0 * needs().size()) + 24
 	var top: float = -168.0
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("44354c")
-	style.set_corner_radius_all(7)
-	draw_style_box(style, Rect2(-width * 0.5, top, width, 66 if not hint_text.is_empty() else 46))
-	draw_string(font, Vector2(-width * 0.5 + 12, top + 20), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("fff0ce"))
-	draw_string(font, Vector2(-width * 0.5 + 12, top + 39), detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("e8d4a9"))
+	var left: float = BossCard.draw_card(self, top, title, detail, hint_text, 20.0 * needs().size())
 	if hint_text.is_empty():
 		return
 	# One badge per needed argument, dimmed while it is not prepared.
-	var x: float = -width * 0.5 + 18
+	var x: float = left + 6
 	for argument in needs():
 		ArgumentBadge.draw(self, Vector2(x, top + 54), String(argument), 7.0, argument in missing)
 		x += 20.0
-	draw_string(font, Vector2(x, top + 58), hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("ffd0c0") if not prepared else Color("fff0ce"))
-
-
-## Out of speaking range a boss shows only its name; the full card appears in range.
-func _draw_name_tag(title: String, top: float) -> void:
-	var font := ThemeDB.fallback_font
-	var width: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 24
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("44354c")
-	style.set_corner_radius_all(7)
-	draw_style_box(style, Rect2(-width * 0.5, top, width, 30))
-	draw_string(font, Vector2(-width * 0.5 + 12, top + 21), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("fff0ce"))
+	BossCard.draw_hint(self, Vector2(x, top + 58), hint_text, Color("ffd0c0") if not prepared else BossCard.TITLE)

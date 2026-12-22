@@ -6,6 +6,7 @@ signal level_requested(area_id: String)
 signal settings_requested
 signal new_game_requested
 
+const Areas = preload("res://scripts/areas.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
 
@@ -20,11 +21,8 @@ const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 
 var unlocked: bool = false
 var current_area: String = "bramblewick"
-var market_available: bool = false
-var fair_available: bool = false
-var university_available: bool = false
-var rosecourt_available: bool = false
-var abbey_available: bool = false
+## Areas the player has earned the road to, in travel order.
+var open_areas: Array[String] = []
 ## The game's own credit lines, shown above the engine's licences.
 const CREDIT_LINES: Array[String] = [
 	"A WebHatchery game, designed, written and built by Kalaith.",
@@ -41,12 +39,6 @@ var cancel_new_game_button: Button
 var _new_game_confirm: Confirm
 var password_input: LineEdit
 var unlock_button: Button
-var level_one_button: Button
-var level_two_button: Button
-var level_three_button: Button
-var level_four_button: Button
-var level_five_button: Button
-var level_six_button: Button
 var feedback_label: Label
 var _level_choices: VBoxContainer
 ## The password prompt and its row; both go once the seal is open.
@@ -70,13 +62,9 @@ func _ready() -> void:
 	_refresh()
 
 
-func configure(area_id: String, available: bool, progress: bool = false, fair_open: bool = false, university_open: bool = false, rosecourt_open: bool = false, abbey_open: bool = false) -> void:
+func configure(area_id: String, areas: Array[String], progress: bool = false) -> void:
 	current_area = area_id
-	market_available = available
-	fair_available = fair_open
-	university_available = university_open
-	rosecourt_available = rosecourt_open
-	abbey_available = abbey_open
+	open_areas = areas
 	has_progress = progress
 	if is_instance_valid(continue_button):
 		_new_game_confirm.hide()
@@ -117,17 +105,9 @@ func show_error(message: String) -> void:
 
 func _refresh() -> void:
 	continue_button.text = "Play / Continue"
-	_journey_label.text = "Continue in " + {"bellmarket": "Bellmarket", "lantern_fair": "the Lantern Fair", "university": "Quillmoor", "rosecourt": "Rosecourt", "abbey": "the Hilltop Abbey"}.get(current_area, "Bramblewick")
-	if abbey_available and current_area != "abbey":
-		_journey_label.text += " · The abbey is open"
-	elif rosecourt_available and current_area != "rosecourt":
-		_journey_label.text += " · Rosecourt is open"
-	elif university_available and current_area != "university":
-		_journey_label.text += " · Quillmoor is open"
-	elif fair_available and current_area != "lantern_fair":
-		_journey_label.text += " · The fair is open"
-	elif market_available and current_area == "bramblewick":
-		_journey_label.text += " · Bellmarket is open"
+	_journey_label.text = "Continue in " + Areas.title(current_area)
+	if not open_areas.is_empty() and Areas.IDS.find(open_areas.back()) > Areas.IDS.find(current_area):
+		_journey_label.text += " · %s is open" % Areas.words(open_areas.back(), "open")
 	# The confirmation and level list never share the menu, which keeps it on screen.
 	_level_choices.visible = unlocked and not _new_game_confirm.visible
 	for control in _password_section:
@@ -220,28 +200,23 @@ func _build_controls() -> void:
 	level_grid.add_theme_constant_override("h_separation", 10)
 	level_grid.add_theme_constant_override("v_separation", 10)
 	_level_choices.add_child(level_grid)
-	level_one_button = _level_button(level_grid, "1 · Bramblewick", "bramblewick")
-	level_two_button = _level_button(level_grid, "2 · Bellmarket", "bellmarket")
-	level_three_button = _level_button(level_grid, "3 · Lantern Fair", "lantern_fair")
-	level_four_button = _level_button(level_grid, "4 · Quillmoor", "university")
-	level_five_button = _level_button(level_grid, "5 · Rosecourt", "rosecourt")
-	level_six_button = _level_button(level_grid, "6 · The Abbey", "abbey")
+	for index in range(Areas.IDS.size()):
+		_level_button(level_grid, "%d · %s" % [index + 1, Areas.words(Areas.IDS[index], "level")], Areas.IDS[index])
 	var note: Label = _label("Your existing upgrades are kept. Each place has its own circle.", 13, MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_level_choices.add_child(note)
 
 
-func _level_button(grid: GridContainer, caption: String, area_id: String) -> Button:
+func _level_button(grid: GridContainer, caption: String, area_id: String) -> void:
 	var button: Button = _button(caption, false)
 	button.add_theme_font_size_override("font_size", 17)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(_request_level.bind(area_id))
 	grid.add_child(button)
-	return button
 
 
 func _request_level(area_id: String) -> void:
-	if unlocked and area_id in ["bramblewick", "bellmarket", "lantern_fair", "university", "rosecourt", "abbey"]:
+	if unlocked and area_id in Areas.IDS:
 		level_requested.emit(area_id)
 
 

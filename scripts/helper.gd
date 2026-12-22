@@ -5,12 +5,20 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 const NavGrid = preload("res://scripts/nav_grid.gd")
 const CELL: float = NavGrid.CELL
 const START_OFFSET := Vector2(-24, 24)
+## Each helper's robe and where they stand beside the cultist at a round's start.
+const ROBES: Dictionary = {
+	"teal": {"robe": "528c83", "hood": "69a699", "sash": "dac5ee", "start": START_OFFSET},
+	"amber": {"robe": "b5793a", "hood": "d49a4c", "sash": "f3e2b0", "start": Vector2(24, 24)},
+	"moss": {"robe": "5f7a3a", "hood": "7f9a4c", "sash": "e6e0a8", "start": Vector2(0, 40)},
+	"white": {"robe": "e9e6ee", "hood": "f6f4f8", "sash": "8a7fb0", "start": Vector2(-48, 24)},
+	"purple": {"robe": "5a2a8c", "hood": "7a4ab0", "sash": "e0c06a", "start": Vector2(48, 24)},
+}
 const STAND_OFFSET := Vector2(0, 28)
 const MAX_STEP: float = 1.0 / 60.0
 ## Floating-point slack when comparing accumulated per-frame time to a fixed interval.
 const TIME_EPSILON: float = 0.000001
 
-## Tuning (main retunes it per area and upgrades) and robe colours (wear_amber()).
+## Tuning (main retunes it per area and upgrades) and robe colours (wear()).
 var walk_speed: float = Balance.number("helper.walk_speed")
 var phrase_seconds: float = Balance.number("helper.phrase_seconds")
 var conviction_per_phrase: float = Balance.number("helper.conviction_per_phrase")
@@ -48,40 +56,13 @@ var _search_exhausted: bool = false
 var search_attempts: int = 0
 
 
-## Bellmarket's second helper, the Market Hand, in an amber robe.
-func wear_amber() -> void:
-	title = "Market hand"
-	robe = Color("b5793a")
-	hood = Color("d49a4c")
-	sash = Color("f3e2b0")
-	start_offset = Vector2(24, 24)
-
-
-## Quillmoor's Assistant, in a white robe.
-func wear_white() -> void:
-	title = "Assistant"
-	robe = Color("e9e6ee")
-	hood = Color("f6f4f8")
-	sash = Color("8a7fb0")
-	start_offset = Vector2(-48, 24)
-
-
-## Rosecourt's Page, in a royal purple robe.
-func wear_purple() -> void:
-	title = "Page"
-	robe = Color("5a2a8c")
-	hood = Color("7a4ab0")
-	sash = Color("e0c06a")
-	start_offset = Vector2(48, 24)
-
-
-## The fair's Barker, in a moss-green robe.
-func wear_moss() -> void:
-	title = "Barker"
-	robe = Color("5f7a3a")
-	hood = Color("7f9a4c")
-	sash = Color("e6e0a8")
-	start_offset = Vector2(0, 40)
+## Dress as one of ROBES; teal is the default look.
+func wear(colour: String) -> void:
+	var look: Dictionary = ROBES[colour]
+	robe = Color(String(look.robe))
+	hood = Color(String(look.hood))
+	sash = Color(String(look.sash))
+	start_offset = look.start
 
 
 ## The cut this helper would add to `group`, beyond what it already brings there.

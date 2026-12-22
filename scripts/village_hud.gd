@@ -2,6 +2,7 @@ extends Control
 ## The village HUD: one status card top-right, the context card bottom-left and
 ## the between-round buttons. Main owns the round; this only shows it.
 const Keys = preload("res://addons/hatchery/input/key_bindings.gd")
+const Areas = preload("res://scripts/areas.gd")
 const Encounter = preload("res://scripts/encounter.gd")
 const Fair = preload("res://scripts/fair.gd")
 const FairHud = preload("res://scripts/fair_hud.gd")
@@ -137,6 +138,22 @@ func _label(value: String, font_size: int, color: Color = Color("#fff1d0")) -> L
 	return label
 
 
+## Bramblewick and Bellmarket.
+func _town_context() -> String:
+	if game.progression.active_area == Areas.FIRST:
+		if game.progression.map_complete():
+			return "Bramblewick complete!" + ("" if not game.round_active else "  Enjoy the village.")
+	elif game.progression.is_circle_complete():
+		return "Bellmarket circle complete!  Keep exploring or return to Bramblewick."
+	if not game.round_active:
+		return "Round complete."
+	if is_instance_valid(game.encounter) and not game.encounter.defeated:
+		return "Convince %s in the town center" % Encounter.profiles()[game.encounter.stage].title
+	if is_instance_valid(game.nearest_group):
+		return "Speaking with %s..." % game.nearest_group.group_name
+	return "Walk around props; stand near a gathering to speak."
+
+
 func _fair_context() -> String:
 	if not game.round_active:
 		if game.progression.fair_complete():
@@ -186,7 +203,7 @@ func _uni_context() -> String:
 	if game.progression.uni_complete():
 		return "Quillmoor is won!  Enjoy the cloisters."
 	if is_instance_valid(game.uni_boss):
-		return "%s waits in the %s" % [game.uni_boss.profile().title, University.zone_title(String(game.uni_boss.profile().zone))]
+		return "%s waits in the %s" % [game.uni_boss.profile().title, Areas.zone_title(University.AREA_ID, String(game.uni_boss.profile().zone))]
 	return "Find someone your prepared arguments can win."
 
 
@@ -260,9 +277,10 @@ func _reserved_near() -> String:
 
 
 func refresh() -> void:
-	area_label.text = {"bellmarket": "BELLMARKET", Fair.AREA_ID: "THE LANTERN FAIR", University.AREA_ID: "QUILLMOOR", Rosecourt.AREA_ID: "ROSECOURT", Abbey.AREA_ID: "THE HILLTOP ABBEY"}.get(game.progression.active_area, "BRAMBLEWICK")
-	fair_hud.visible = game.progression.active_area == Fair.AREA_ID
-	uni_hud.visible = game.progression.active_area == University.AREA_ID
+	var area: String = game.progression.active_area
+	area_label.text = Areas.words(area, "banner")
+	fair_hud.visible = area == Fair.AREA_ID
+	uni_hud.visible = area == University.AREA_ID
 	if uni_hud.visible:
 		uni_hud.show_loadout(game.progression.uni_loadout, game.progression.argument_slots())
 	ritual_button.visible = not game.round_active
@@ -274,26 +292,17 @@ func refresh() -> void:
 	walk_hint_label.visible = game.progression.total_recruits == 0
 	save_label.text = "Progress notice: see the ritual screen." if not game.progression.last_error.is_empty() else ""
 	save_label.visible = not save_label.text.is_empty()
-	if game.progression.active_area == Fair.AREA_ID:
-		context_label.text = _fair_context()
-	elif game.progression.active_area == University.AREA_ID:
-		context_label.text = _uni_context()
-	elif game.progression.active_area == Rosecourt.AREA_ID:
-		context_label.text = _rose_context()
-	elif game.progression.active_area == Abbey.AREA_ID:
-		context_label.text = _abbey_context()
-	elif game.progression.active_area == "bellmarket" and game.progression.is_circle_complete():
-		context_label.text = "Bellmarket circle complete!  Keep exploring or return to Bramblewick."
-	elif game.progression.active_area == "bramblewick" and game.progression.map_complete():
-		context_label.text = "Bramblewick complete!" + ("" if not game.round_active else "  Enjoy the village.")
-	elif not game.round_active:
-		context_label.text = "Round complete."
-	elif is_instance_valid(game.encounter) and not game.encounter.defeated:
-		context_label.text = "Convince %s in the town center" % Encounter.profiles()[game.encounter.stage].title
-	elif is_instance_valid(game.nearest_group):
-		context_label.text = "Speaking with %s..." % game.nearest_group.group_name
-	else:
-		context_label.text = "Walk around props; stand near a gathering to speak."
+	match area:
+		Fair.AREA_ID:
+			context_label.text = _fair_context()
+		University.AREA_ID:
+			context_label.text = _uni_context()
+		Rosecourt.AREA_ID:
+			context_label.text = _rose_context()
+		Abbey.AREA_ID:
+			context_label.text = _abbey_context()
+		_:
+			context_label.text = _town_context()
 	var story: String = _helper_story()
 	if not story.is_empty() and not is_instance_valid(game.nearest_group):
 		context_label.text = story

@@ -38,6 +38,16 @@ static func subtitle(area: String, progression: RefCounted, round_recruits: int)
 	if not is_instance_valid(progression):
 		return text
 	match area:
+		"bramblewick":
+			var opponents: Array[String] = ["Skeptic", "Town Guard", "Zealot", "Priest"]
+			if progression.map_complete():
+				text = "BRAMBLEWICK COMPLETE  /  PRIEST CONVINCED"
+			elif progression.has_unlock("encounter_unlock"):
+				text = "TOWN DEBATE %d/4  /  Next: %s" % [progression.encounter_stage, opponents[progression.encounter_stage]]
+				if progression.encounter_stage > 0:
+					text += " / Town resistance: prices +%d%%" % roundi((progression.resistance_price_multiplier() - 1.0) * 100.0)
+		"bellmarket":
+			text = "BELLMARKET  /  %d NEW FOLLOWERS  /  FIVE PATHS, YOUR CHOICE" % round_recruits
 		"university":
 			var debaters: Array[String] = ["Debate Captain", "Logician", "Astronomer", "Rector"]
 			text = "QUILLMOOR  /  %d NEW FOLLOWERS  /  " % round_recruits

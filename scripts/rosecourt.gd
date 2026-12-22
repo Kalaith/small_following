@@ -8,12 +8,9 @@ extends Node2D
 
 const Village = preload("res://scripts/village.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
-const Balance = preload("res://addons/hatchery/core/balance.gd")
 ## Larger than the other maps, so the salons stand well apart.
 const WORLD_SIZE := Vector2(2240, 1560)
 const AREA_ID: String = "rosecourt"
-## Salon huddles stand this much tighter than other maps' crowds.
-const HUDDLE: float = 0.7
 
 ## Hedges are long rows; the gaps between them are the routes up the garden,
 ## each wide enough for the helper's grid.
@@ -54,29 +51,6 @@ const PROP_LAYOUT = [
 ]
 
 var _props_built: bool = false
-
-
-## One Rosecourt guest's profile: the role sets the threshold, the gift and
-## whether the guest is reserved (waits for a whispered introduction).
-static func profile(person: String) -> Dictionary:
-	var role_id: String = String(Balance.dict("rosecourt.people")[person])
-	var role: Dictionary = Balance.dict("rosecourt.roles")[role_id]
-	return {"role": person, "npc_type": role_id, "conviction_required": float(role.conviction), "donation": int(role.donation), "requires": "", "argument": "", "reserved": bool(role.reserved)}
-
-
-static func profiles(people: Array) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for person in people:
-		result.append(profile(String(person)))
-	return result
-
-
-static func start_position() -> Vector2:
-	return Balance.vec(Balance.value("rosecourt.start"))
-
-
-static func zone_title(zone: String) -> String:
-	return String(Balance.dict("rosecourt.zones").get(zone, zone))
 
 
 func build_props(actors: Node2D) -> void:

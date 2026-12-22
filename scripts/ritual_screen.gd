@@ -80,16 +80,9 @@ var labels: Labels = Labels.new(self)
 var frame: Frame = Frame.new(self)
 var hovered_id: String = ""
 var core_hovered: bool = false
-var market_circle: bool = false
-var fair_circle: bool = false
-var uni_circle: bool = false
-var rose_circle: bool = false
-var abbey_circle: bool = false
 ## The area whose circle is shown; its wording comes from ritual_area_text.gd.
 var circle_area: String = "bramblewick"
 var argument_cards: ArgumentCards
-## Any circle after Bramblewick's: it offers a road back and a compact legend.
-var away_circle: bool = false
 var max_radius: float = FIRST_RING
 var catalog: Array = []
 var by_id: Dictionary = {}
@@ -143,13 +136,7 @@ func configure(new_catalog: Array, progression: Progression) -> void:
 	hovered_id = ""
 	catalog = new_catalog
 	var area: String = str(catalog[0].get("area", "bramblewick")) if not catalog.is_empty() else "bramblewick"
-	market_circle = area == "bellmarket"
-	fair_circle = area == "lantern_fair"
-	uni_circle = area == "university"
-	rose_circle = area == "rosecourt"
-	abbey_circle = area == "abbey"
 	circle_area = area
-	away_circle = market_circle or fair_circle or uni_circle or rose_circle or abbey_circle
 	_progression = progression
 	by_id.clear()
 	node_positions = Layout.build(catalog)
@@ -200,18 +187,9 @@ func update_state(round_recruits: int = 0) -> void:
 	return_area_button.visible = not _return_id.is_empty()
 	village_button.text = AreaText.words(circle_area, "back") + "  ·  Tab"
 	next_button.text = "Begin next round  ·  " + Keys.hint("next_round")
-	argument_cards.visible = uni_circle
-	if uni_circle and is_instance_valid(_progression):
+	argument_cards.visible = circle_area == Progression.UNI_AREA
+	if argument_cards.visible and is_instance_valid(_progression):
 		argument_cards.refresh(_progression)
-	elif market_circle:
-		_subtitle_label.text = "BELLMARKET  /  %d NEW FOLLOWERS  /  FIVE PATHS, YOUR CHOICE" % _round_recruits
-	elif circle_area == "bramblewick" and is_instance_valid(_progression) and _progression.map_complete():
-		_subtitle_label.text = "BRAMBLEWICK COMPLETE  /  PRIEST CONVINCED"
-	elif circle_area == "bramblewick" and is_instance_valid(_progression) and _progression.has_unlock("encounter_unlock"):
-		var opponents: Array[String] = ["Skeptic", "Town Guard", "Zealot", "Priest"]
-		_subtitle_label.text = "TOWN DEBATE %d/4  /  Next: %s" % [_progression.encounter_stage, opponents[_progression.encounter_stage]]
-		if _progression.encounter_stage > 0:
-			_subtitle_label.text += " / Town resistance: prices +%d%%" % roundi((_progression.resistance_price_multiplier() - 1.0) * 100.0)
 	var coins: int = _progression.coins if is_instance_valid(_progression) else 0
 	_coins_label.text = "%d  donations" % coins
 	_recruits_label.text = "%d  recruits available" % (_progression.available_recruits if is_instance_valid(_progression) else 0)
@@ -477,7 +455,7 @@ func navigate(direction: Vector2) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not pointer.enabled or demo_message_visible():
 		return
-	if uni_circle and _argument_card_input(event):
+	if circle_area == Progression.UNI_AREA and _argument_card_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	var direction: Vector2 = Vector2.ZERO

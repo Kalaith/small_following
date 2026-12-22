@@ -4,38 +4,7 @@ extends Node2D
 
 const Village = preload("res://scripts/village.gd")
 const WORLD_SIZE := Vector2(1560, 1100)
-const START_POSITION := Vector2(780, 680)
-const Balance = preload("res://addons/hatchery/core/balance.gd")
-
-
-## One market listener's profile, from the role its person plays
-## (balance data "market.people" and "market.roles").
-static func profile(person: String) -> Dictionary:
-	var npc_type: String = String(Balance.dict("market.people")[person])
-	var role: Dictionary = Balance.dict("market.roles")[npc_type]
-	return {"role": person, "npc_type": npc_type, "conviction_required": float(role.conviction), "donation": int(role.donation), "requires": String(role.requires)}
-
-
-## The five districts. Slot order deliberately intersperses introductions; a
-## lock never blocks the ordinary person behind it.
-static func group_layout() -> Array[Dictionary]:
-	var layout: Array[Dictionary] = []
-	for group in Balance.list("market.groups"):
-		var profiles: Array[Dictionary] = []
-		for person in group.people:
-			profiles.append(profile(String(person)))
-		layout.append({"title": String(group.title), "position": Balance.vec(group.at), "profiles": profiles})
-	return layout
-
-
-## One-listener profiles for the lone wanderers, in authored order
-## (balance data "market.wanderers.people"); locks show on the wanderer itself.
-static func wanderer_profiles(count: int) -> Array[Dictionary]:
-	var profiles: Array[Dictionary] = []
-	var people: Array = Balance.list("market.wanderers.people")
-	for index in range(mini(count, people.size())):
-		profiles.append(profile(String(people[index])))
-	return profiles
+const AREA_ID: String = "bellmarket"
 
 
 # Every position is a feet origin. The square's center and district approaches

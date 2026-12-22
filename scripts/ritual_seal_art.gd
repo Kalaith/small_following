@@ -21,16 +21,16 @@ func arc(canvas: Control, center: Vector2, radius: float, color: Color, width: f
 
 
 func draw_backdrop(canvas: Control) -> void:
-	if screen.rose_circle or screen.abbey_circle:
+	if screen.circle_area in ["rosecourt", "abbey"]:
 		draw_rose_seal(canvas)
 		return
-	if screen.uni_circle:
+	if screen.circle_area == "university":
 		draw_uni_seal(canvas)
 		return
-	if screen.fair_circle:
+	if screen.circle_area == "lantern_fair":
 		draw_fair_seal(canvas)
 		return
-	if screen.market_circle:
+	if screen.circle_area == "bellmarket":
 		draw_market_seal(canvas)
 		for seal in Layout.satellite_seals(screen.catalog):
 			_draw_satellite(canvas, seal)
@@ -214,7 +214,7 @@ func draw_core(canvas: Control) -> void:
 	for index in range(20):
 		var radial: Vector2 = Vector2.from_angle(-PI * 0.5 + index * TAU / 20.0)
 		canvas.draw_line(_point(radial * (Style.CORE_RADIUS + 4.0)), _point(radial * (Style.CORE_ORNAMENT_RADIUS - (6.0 if index % 4 == 0 else 10.0))), Color(Style.LILAC, 0.80 if complete else 0.30), 1.0, true)
-	if screen.abbey_circle:
+	if screen.circle_area == "abbey":
 		# The abbey's centre is crossed keys under a small cross.
 		var keys: Color = Style.GOLD if complete else Color(Style.GOLD, 0.5)
 		for side in [-1.0, 1.0]:
@@ -223,7 +223,7 @@ func draw_core(canvas: Control) -> void:
 		canvas.draw_line(center + Vector2(0, -radius * 0.78), center + Vector2(0, -radius * 0.5), keys, 1.4, true)
 		canvas.draw_line(center + Vector2(-radius * 0.1, -radius * 0.7), center + Vector2(radius * 0.1, -radius * 0.7), keys, 1.4, true)
 		return
-	if screen.rose_circle:
+	if screen.circle_area == "rosecourt":
 		# Rosecourt's centre is a five-petalled rose under a small crown.
 		var ink: Color = Style.GOLD if complete else Color(Style.GOLD, 0.5)
 		for index in range(5):
@@ -233,7 +233,7 @@ func draw_core(canvas: Control) -> void:
 		var crown := PackedVector2Array([center + Vector2(-radius * 0.3, -radius * 0.42), center + Vector2(-radius * 0.3, -radius * 0.62), center + Vector2(-radius * 0.15, -radius * 0.5), center + Vector2(0, -radius * 0.68), center + Vector2(radius * 0.15, -radius * 0.5), center + Vector2(radius * 0.3, -radius * 0.62), center + Vector2(radius * 0.3, -radius * 0.42), center + Vector2(-radius * 0.3, -radius * 0.42)])
 		canvas.draw_polyline(crown, ink, 1.2, true)
 		return
-	if screen.uni_circle:
+	if screen.circle_area == "university":
 		# Quillmoor's centre is an open book under a single star.
 		var ink: Color = Style.GOLD if complete else Color(Style.GOLD, 0.5)
 		var page := PackedVector2Array([center + Vector2(0, radius * 0.40), center + Vector2(-radius * 0.58, radius * 0.24), center + Vector2(-radius * 0.58, -radius * 0.18), center + Vector2(0, -radius * 0.02), center + Vector2(radius * 0.58, -radius * 0.18), center + Vector2(radius * 0.58, radius * 0.24), center + Vector2(0, radius * 0.40), center + Vector2(0, -radius * 0.02)])
@@ -248,7 +248,7 @@ func draw_core(canvas: Control) -> void:
 			star.append(center + Vector2(0, -radius * 0.48) + Vector2.from_angle(-PI * 0.5 + index * PI / 5.0) * reach)
 		canvas.draw_polyline(star, ink, 1.2, true)
 		return
-	if screen.fair_circle:
+	if screen.circle_area == "lantern_fair":
 		# The fair's centre is a carousel crown: a striped cone over a ring of lights.
 		var tip: Vector2 = center + Vector2(0, -radius * 0.62)
 		for index in range(6):
@@ -260,7 +260,7 @@ func draw_core(canvas: Control) -> void:
 		for index in range(7):
 			canvas.draw_circle(center + Vector2(-radius * 0.54 + index * radius * 0.18, radius * 0.36), maxf(1.2, radius * 0.05), Style.GOLD if complete else Color(Style.GOLD, 0.45))
 		return
-	if screen.market_circle:
+	if screen.circle_area == "bellmarket":
 		# Bellmarket's centre is a five-petalled coin, distinct from the village star.
 		for index in range(5):
 			var petal_at: Vector2 = center + Vector2.from_angle(-PI / 2 + index * TAU / 5) * radius * 0.24

@@ -36,29 +36,6 @@ const PROP_LAYOUT = [
 var _props_built: bool = false
 
 
-## One Quillmoor listener's profile: the role a person plays sets the threshold
-## and gift; the person sets the argument they need ("" listens to anyone).
-static func profile(person: String) -> Dictionary:
-	var entry: Dictionary = Balance.dict("university.people")[person]
-	var role: Dictionary = Balance.dict("university.roles")[String(entry.role)]
-	return {"role": person, "npc_type": String(entry.role), "conviction_required": float(role.conviction), "donation": int(role.donation), "requires": "", "argument": String(entry.argument)}
-
-
-static func profiles(people: Array) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for person in people:
-		result.append(profile(String(person)))
-	return result
-
-
-static func start_position() -> Vector2:
-	return Balance.vec(Balance.value("university.start"))
-
-
-static func zone_title(zone: String) -> String:
-	return String(Balance.dict("university.zones").get(zone, zone))
-
-
 ## Academics in the university's groups who need `argument`, counting the
 ## followers of every boss convinced so far; shown on the ritual screen's cards.
 static func academics_needing(argument: String, stage: int) -> int:

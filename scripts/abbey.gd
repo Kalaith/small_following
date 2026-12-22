@@ -12,8 +12,6 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 ## As large as Rosecourt, so the terrace has room for a whole procession.
 const WORLD_SIZE := Vector2(2240, 1560)
 const AREA_ID: String = "abbey"
-## Huddles stand tighter than the older maps' crowds.
-const HUDDLE: float = 0.7
 
 ## Walls are long rows; the gaps between them are the gate and the processional
 ## stair, each wide enough for the helper's grid.
@@ -57,28 +55,6 @@ const PROP_LAYOUT = [
 ]
 
 var _props_built: bool = false
-
-
-## One person's profile: the role sets the threshold, the gift and the plea.
-static func profile(person: String) -> Dictionary:
-	var role_id: String = String(Balance.dict("abbey.people")[person])
-	var role: Dictionary = Balance.dict("abbey.roles")[role_id]
-	return {"role": person, "npc_type": role_id, "conviction_required": float(role.conviction), "donation": int(role.donation), "requires": "", "argument": "", "reserved": false}
-
-
-static func profiles(people: Array) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for person in people:
-		result.append(profile(String(person)))
-	return result
-
-
-static func start_position() -> Vector2:
-	return Balance.vec(Balance.value("abbey.start"))
-
-
-static func zone_title(zone: String) -> String:
-	return String(Balance.dict("abbey.zones").get(zone, zone))
 
 
 ## Where the won stand to plead before the Pope, nearest the throne first: rows

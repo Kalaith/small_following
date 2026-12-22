@@ -3,17 +3,14 @@ extends RefCounted
 ## Saves only progression: rounds always start fresh after relaunch; no offline accrual.
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Areas = preload("res://scripts/areas.gd")
 const ProgressionSave = preload("res://scripts/progression_save.gd")
 const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const ProgressionCatalog = preload("res://scripts/progression_catalog.gd")
 const SAVE_VERSION: int = 8
 const MAX_COUNTER: int = 1000000000
-## Travel order. An area's earned effects carry into every later area, never back.
-const AREA_IDS: Array[String] = ["bramblewick", "bellmarket", "lantern_fair", "university", "rosecourt", "abbey"]
-const AREA_TITLES: Dictionary = {"bramblewick": "Bramblewick", "bellmarket": "Bellmarket", "lantern_fair": "the Lantern Fair", "university": "Quillmoor", "rosecourt": "Rosecourt", "abbey": "the Hilltop Abbey"}
-## Effect keys a circle may hold only in its own area, by prefix.
-const AREA_EFFECT_PREFIXES: Dictionary = {"bellmarket": "market_", "lantern_fair": "fair_", "university": "uni_", "rosecourt": "rose_", "abbey": "abbey_"}
+const AREA_IDS: Array[String] = Areas.IDS
 const FAIR_BOSS_COUNT: int = 4
 const UNI_AREA: String = "university"
 const UNI_BOSS_COUNT: int = 4
@@ -561,6 +558,18 @@ func complete_encounter(expected_stage: int) -> bool:
 	return true
 
 
+## How many of the current area's bosses are convinced, for the crowds they send.
+func area_stage() -> int:
+	match active_area:
+		"bramblewick":
+			return encounter_stage
+		"lantern_fair":
+			return fair_stage
+		UNI_AREA:
+			return uni_stage
+	return 0
+
+
 func map_complete() -> bool:
 	return encounter_stage == 4
 
@@ -595,7 +604,7 @@ func try_travel(area_id: String, bypass_unlock: bool = false) -> bool:
 		return _fail("That destination is not implemented.")
 	if not bypass_unlock and not is_area_unlocked(area_id):
 		var previous: String = AREA_IDS[maxi(0, AREA_IDS.find(area_id) - 1)]
-		return _fail("Complete %s's ritual circle to reach %s." % [AREA_TITLES[previous], AREA_TITLES[area_id]])
+		return _fail("Complete %s's ritual circle to reach %s." % [Areas.title(previous), Areas.title(area_id)])
 	var candidate: Dictionary = save_file.snapshot()
 	candidate.active_area = area_id
 	candidate.level_select_unlocked = level_select_unlocked or bypass_unlock
@@ -640,68 +649,6 @@ func market_donation(npc_type: String, base_amount: int) -> int:
 	return base_amount
 
 
-func gathering_count() -> int:
-	return Balance.list("village.gatherings").size() + int(has_unlock("meadow_unlock")) + int(has_unlock("east_unlock"))
-
-
-func effect_preview(id: String) -> Dictionary:
-	# Composed from one catalog pass: the per-key helpers below answer the same
-	# questions, but asking each separately swept every rank thirty times here.
-	var totals: Dictionary = _all_effect_totals()
-	var base_conviction: float = 1.0 + float(totals.conviction_add)
-	var current: Dictionary = {
-		"speech_frequency": 1.0 + float(totals.speech_speed_add),
-		"conviction": base_conviction,
-		"run_multiplier": minf(1.0 + float(totals.run_speed_add), Balance.number("round.max_run_multiplier")),
-		"gatherings": Balance.list("village.gatherings").size() + int(_unlocked(totals, "meadow_unlock")) + int(_unlocked(totals, "east_unlock")),
-		"merchant_unlock": int(_unlocked(totals, "merchant_unlock")),
-		"merchant_conviction_add": base_conviction + float(totals.merchant_conviction_add),
-		"merchant_donation_add": Balance.integer("village.merchants.base_donation") + int(float(totals.merchant_donation_add)),
-		"helpers": int(_unlocked(totals, "helper_unlock")),
-		"beckon_reach": Balance.number("village.wanderers.beckon_pixels_per_point") * float(totals.beckon_add),
-		"market_beckon_reach": Balance.number("village.wanderers.beckon_pixels_per_point") * float(totals.market_beckon_add),
-		"market_wanderers": Balance.integer("market.wanderers.count") + int(float(totals.market_wanderer_add)),
-		"market_helper_unlock": int(_unlocked(totals, "market_helper_unlock")),
-		"market_teal_conviction": Balance.number("market.helper.teal.conviction_per_phrase") + float(totals.market_teal_conviction_add),
-		"market_amber_phrases": (1.0 + float(totals.market_amber_speed_add)) / Balance.number("market.helper.amber.phrase_seconds"),
-		"village_helper_conviction": Balance.number("helper.conviction_per_phrase") + float(totals.village_helper_conviction_add),
-		"village_helper_phrases": (1.0 + float(totals.village_helper_speed_add)) / Balance.number("helper.phrase_seconds"),
-		"opponent_follower_conviction_add": base_conviction + float(totals.opponent_follower_conviction_add),
-	}
-	current.encounter_unlock = int(_unlocked(totals, "encounter_unlock"))
-	for kind in ["skeptic", "guard", "zealot", "priest"]:
-		current[kind + "_conviction_add"] = base_conviction + float(totals[kind + "_conviction_add"])
-	for kind in ["guild", "patron"]:
-		current["market_" + kind + "_unlock"] = int(_unlocked(totals, "market_" + kind + "_unlock"))
-		current["market_" + kind + "_donation_add"] = float(totals["market_" + kind + "_donation_add"])
-	var result: Dictionary = {"current": current, "next": {}}
-	var upgrade: Dictionary = find_upgrade(id)
-	if upgrade.is_empty() or rank(id) >= max_rank(id):
-		return result
-	result.next = current.duplicate()
-	var effect: Dictionary = _rank_effect(upgrade, rank(id))
-	result.next.speech_frequency += float(effect.get("speech_speed_add", 0.0))
-	result.next.conviction += float(effect.get("conviction_add", 0.0))
-	result.next.run_multiplier = minf(result.next.run_multiplier + float(effect.get("run_speed_add", 0.0)), Balance.number("round.max_run_multiplier"))
-	result.next.gatherings += int(effect.get("meadow_unlock", 0)) + int(effect.get("east_unlock", 0))
-	for key in ["merchant_unlock", "merchant_conviction_add", "merchant_donation_add", "encounter_unlock", "opponent_follower_conviction_add", "skeptic_conviction_add", "guard_conviction_add", "zealot_conviction_add", "priest_conviction_add"]:
-		result.next[key] += float(effect.get(key, 0.0))
-	for kind in ["guild", "patron"]:
-		for suffix in ["_unlock", "_donation_add"]:
-			var key: String = "market_" + kind + suffix
-			result.next[key] += float(effect.get(key, 0.0))
-	result.next.helpers += int(effect.get("helper_unlock", 0))
-	result.next.beckon_reach += Balance.number("village.wanderers.beckon_pixels_per_point") * float(effect.get("beckon_add", 0.0))
-	result.next.market_beckon_reach += Balance.number("village.wanderers.beckon_pixels_per_point") * float(effect.get("market_beckon_add", 0.0))
-	result.next.market_wanderers += int(effect.get("market_wanderer_add", 0))
-	result.next.market_helper_unlock += int(effect.get("market_helper_unlock", 0))
-	result.next.market_teal_conviction += float(effect.get("market_teal_conviction_add", 0.0))
-	result.next.village_helper_conviction += float(effect.get("village_helper_conviction_add", 0.0))
-	result.next.village_helper_phrases += float(effect.get("village_helper_speed_add", 0.0)) / Balance.number("helper.phrase_seconds")
-	result.next.market_amber_phrases += float(effect.get("market_amber_speed_add", 0.0)) / Balance.number("market.helper.amber.phrase_seconds")
-	return result
-
-
 ## Replaces progression with a fresh first-round village save. The old save is
 ## first copied to `.previous`, which ordinary saves never rotate, so it outlives
 ## the next rounds' writes. A failed copy or write changes nothing.
@@ -735,31 +682,9 @@ func _sum_effect(key: String) -> float:
 	return total
 
 
-## Every supported effect from one pass over the ranks `_sum_effect` reads, using
-## the same area rule and the same catalog and rank order, so the totals match it.
-func _all_effect_totals() -> Dictionary:
-	var totals: Dictionary = {}
-	for key in EFFECT_KEYS:
-		totals[key] = 0.0
-	var definitions: Array[Dictionary] = all_catalog if not all_catalog.is_empty() else catalog
-	for entry in definitions:
-		if not _carries_here(entry):
-			continue
-		for index in range(rank(entry.id)):
-			var effect: Dictionary = _rank_effect(entry, index)
-			for key in effect:
-				if totals.has(key):
-					totals[key] += float(effect[key])
-	return totals
-
-
 ## Allocation-free: AREA_IDS is a constant array searched with find().
 func _carries_here(entry: Dictionary) -> bool:
 	return AREA_IDS.find(str(entry.get("area", "bramblewick"))) <= AREA_IDS.find(active_area)
-
-
-func _unlocked(totals: Dictionary, key: String) -> bool:
-	return key in UNLOCK_KEYS and float(totals.get(key, 0.0)) >= 1.0
 
 
 func _rank_effect(upgrade: Dictionary, index: int) -> Dictionary:

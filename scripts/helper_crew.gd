@@ -3,13 +3,23 @@ extends RefCounted
 ## them from balance data and that area's upgrades. The helpers themselves stay
 ## on main (`helper`, `market_helper`, `fair_helper`, `uni_helper`, `rose_helper`),
 ## where area travel clears them.
+const Areas = preload("res://scripts/areas.gd")
 const Helper = preload("res://scripts/helper.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Fair = preload("res://scripts/fair.gd")
-const University = preload("res://scripts/university.gd")
-const Rosecourt = preload("res://scripts/rosecourt.gd")
+const Market = preload("res://scripts/market.gd")
 const Abbey = preload("res://scripts/abbey.gd")
 const AbbeyRules = preload("res://scripts/abbey_rules.gd")
+## Who can be hired: their slot on main, the robe that names their lore and tuning,
+## the one area they work ("" for everywhere) and the unlock or inscription that
+## earns them. At the abbey every follower comes to the Pope's aid.
+const ROSTER: Array[Dictionary] = [
+	{"slot": "helper", "robe": "teal", "home": "", "unlock": "helper_unlock"},
+	{"slot": "market_helper", "robe": "amber", "home": "bellmarket", "unlock": "market_helper_unlock"},
+	{"slot": "fair_helper", "robe": "moss", "home": "lantern_fair", "unlock": "fair_barker_unlock"},
+	{"slot": "uni_helper", "robe": "white", "home": "university", "inscription": "uni_ta_1"},
+	{"slot": "rose_helper", "robe": "purple", "home": "rosecourt", "inscription": "rose_trusted_2"},
+]
 
 var game: Node2D
 
@@ -20,21 +30,11 @@ func _init(owner_game: Node2D) -> void:
 
 func apply() -> void:
 	var progression = game.progression
-	if progression.has_unlock("helper_unlock") and not is_instance_valid(game.helper):
-		game.helper = _hire("teal")
-	# The Market Hand's upgrades are Bellmarket's own, so it stays there; the
-	# Barker works only the fair. The teal helper travels everywhere, and at
-	# the abbey every follower comes to the Pope's aid.
-	var abbey: bool = progression.active_area == Abbey.AREA_ID
-	if (progression.active_area == "bellmarket" or abbey) and progression.has_unlock("market_helper_unlock") and not is_instance_valid(game.market_helper):
-		game.market_helper = _hire("amber")
-	if (progression.active_area == Fair.AREA_ID or abbey) and progression.has_unlock("fair_barker_unlock") and not is_instance_valid(game.fair_helper):
-		game.fair_helper = _hire("moss")
-	# Each later map's own follower stays on its map; the abbey gathers them all.
-	if (progression.active_area == University.AREA_ID or abbey) and progression.rank("uni_ta_1") > 0 and not is_instance_valid(game.uni_helper):
-		game.uni_helper = _hire("white")
-	if (progression.active_area == Rosecourt.AREA_ID or abbey) and progression.rank("rose_trusted_2") > 0 and not is_instance_valid(game.rose_helper):
-		game.rose_helper = _hire("purple")
+	for hire in ROSTER:
+		if hire.home in ["", progression.active_area] or progression.active_area == Abbey.AREA_ID:
+			var earned: bool = progression.has_unlock(hire.unlock) if hire.has("unlock") else progression.rank(hire.inscription) > 0
+			if earned and not is_instance_valid(game.get(hire.slot)):
+				game.set(hire.slot, _hire(hire.robe))
 	var team: Array[Node2D] = members()
 	for each in team:
 		each.rivals.assign(team.filter(func(other: Node2D) -> bool: return other != each))
@@ -51,13 +51,12 @@ func _tune() -> void:
 		return
 	var helper: Node2D = game.helper
 	if is_instance_valid(helper):
-		var market: bool = progression.active_area == "bellmarket"
-		var fair: bool = progression.active_area == Fair.AREA_ID
-		var university: bool = progression.active_area == University.AREA_ID
-		var rosecourt: bool = progression.active_area == Rosecourt.AREA_ID
-		var stats: String = "market.helper.teal." if market else "fair.helper.teal." if fair else "university.helper.teal." if university else "rosecourt.helper.teal." if rosecourt else "helper."
+		var area: String = progression.active_area
+		var village: bool = area == Areas.FIRST
+		var market: bool = area == Market.AREA_ID
+		var fair: bool = area == Fair.AREA_ID
+		var stats: String = "helper." if village else Areas.path(area, "helper.teal.")
 		helper.walk_speed = Balance.number(stats + "walk_speed")
-		var village: bool = stats == "helper."
 		helper.phrase_seconds = Balance.number(stats + "phrase_seconds") / (1.0 + (progression.village_helper_speed_bonus() if village else 0.0))
 		helper.conviction_per_phrase = Balance.number(stats + "conviction_per_phrase") + (progression.market_teal_conviction_bonus() if market else progression.village_helper_conviction_bonus() if village else 0.0)
 		# At the fair the teal helper obeys the same hearing rule, with its own Interest.
@@ -128,14 +127,7 @@ func _tune_abbey() -> void:
 
 func _hire(robe: String) -> Node2D:
 	var created := Helper.new()
-	if robe == "white":
-		created.wear_white()
-	elif robe == "purple":
-		created.wear_purple()
-	elif robe == "amber":
-		created.wear_amber()
-	elif robe == "moss":
-		created.wear_moss()
+	created.wear(robe)
 	var lore: Dictionary = Balance.dict("helper_lore")[robe]
 	created.title = String(lore.name)
 	created.role = String(lore.role)
@@ -149,7 +141,8 @@ func _hire(robe: String) -> Node2D:
 ## Every helper present in this area, original first.
 func members() -> Array[Node2D]:
 	var result: Array[Node2D] = []
-	for each in [game.helper, game.market_helper, game.fair_helper, game.uni_helper, game.rose_helper]:
+	for hire in ROSTER:
+		var each: Node2D = game.get(hire.slot)
 		if is_instance_valid(each):
 			result.append(each)
 	return result

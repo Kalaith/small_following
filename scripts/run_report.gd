@@ -64,7 +64,7 @@ static func area_name(id: String) -> String:
 	return "area_%s_unlocked" % id
 
 
-## Every name the game can send, for tools/analytics_check.gd.
+## Every name the game can send.
 static func milestone_names(area_ids: Array[String]) -> Array[String]:
 	var names: Array[String] = ["first_follower", "first_upgrade", "first_round_finished", "campaign_won"]
 	for count in ROUNDS:
