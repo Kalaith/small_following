@@ -56,6 +56,8 @@ var purchased: Dictionary = {}
 # The active circle is exposed to the graph; every rank is validated against all areas.
 var catalog: Array[Dictionary] = []
 var all_catalog: Array[Dictionary] = []
+## Every definition by id; saves and purchases look them up constantly.
+var _by_id: Dictionary = {}
 var active_area: String = "bramblewick"
 # Title-screen access is independent of earned ranks and completion.
 var level_select_unlocked: bool = false
@@ -72,6 +74,9 @@ func load_catalog(path: String = "res://data/upgrades.json") -> bool:
 	if result is String:
 		return _fail(result)
 	all_catalog.assign(result)
+	_by_id.clear()
+	for entry in all_catalog:
+		_by_id[entry.id] = entry
 	catalog = catalog_for_area(active_area)
 	return true
 
@@ -96,13 +101,7 @@ func _encounter_unlock_id() -> String:
 
 
 func find_upgrade(id: String) -> Dictionary:
-	for entry in catalog:
-		if entry.id == id:
-			return entry
-	for entry in all_catalog:
-		if entry.id == id:
-			return entry
-	return {}
+	return _by_id.get(id, {})
 
 
 func rank(id: String) -> int:
@@ -237,9 +236,8 @@ func add_donation(amount: int, recruits: int = 1) -> void:
 	if amount < 0 or recruits < 0:
 		last_error = "Negative rewards are not valid."
 		return
+	# Held in memory: main saves at the end of the round, so speech never waits on the disk.
 	_add_earnings(amount, recruits)
-	# Keep earned progress in memory if storage fails; expose last_error to the UI.
-	save_progress()
 
 
 func _add_earnings(amount: int, recruits: int) -> void:
@@ -615,6 +613,9 @@ func try_travel(area_id: String, bypass_unlock: bool = false) -> bool:
 	candidate.level_select_unlocked = level_select_unlocked or bypass_unlock
 	if bypass_unlock:
 		_grant_earlier_circles(candidate, AREA_IDS.find(area_id))
+	# A password jump rewrites earlier circles, so the save as it was stays beside it.
+	if bypass_unlock and candidate.purchased != purchased and not save_file.keep_copy():
+		return false
 	# Main prepares the destination before requesting this durable transition.
 	if not save_file.write(candidate):
 		return false

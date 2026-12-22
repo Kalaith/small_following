@@ -109,6 +109,7 @@ func build_completion() -> void:
 	screen._demo_description = _centered_label(body, "Every inscription is yours. You can keep playing in this village.", 17, Style.LILAC)
 	screen.destination_button = screen._button("Travel", true, body)
 	screen.destination_button.custom_minimum_size.y = 46
+	screen.destination_button.focus_mode = Control.FOCUS_ALL
 	screen.destination_button.pressed.connect(func() -> void:
 		if screen.is_circle_complete() and not screen._destination_id.is_empty():
 			screen.travel_requested.emit(screen._destination_id)
@@ -116,6 +117,7 @@ func build_completion() -> void:
 	screen.destination_button.hide()
 	screen.demo_continue_button = screen._button("Keep playing", true, body)
 	screen.demo_continue_button.custom_minimum_size.y = 46
+	screen.demo_continue_button.focus_mode = Control.FOCUS_ALL
 	screen.demo_continue_button.pressed.connect(screen.dismiss_demo_message)
 	screen._demo_hint = screen._label("", 12, Style.MUTED, body)
 	screen._demo_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

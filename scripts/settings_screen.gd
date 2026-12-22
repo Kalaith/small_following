@@ -1,6 +1,6 @@
 extends "res://addons/hatchery/ui/settings_panel.gd"
 ## A focused utility page over the current village or ritual (the toolkit's
-## settings page, in the game's lilac); never pauses play. It edits the
+## settings page, in the game's lilac); the round waits while it is open. It edits the
 ## preferences store; settings_wiring.gd carries each change to the audio,
 ## window and analytics.
 
@@ -9,14 +9,14 @@ const Palette = preload("res://addons/hatchery/ui/palette.gd")
 
 const SECTIONS: Array = [
 	{"title": "Sound", "sliders": ["master", "music", "footsteps", "speech"], "toggles": ["muted", "voice_muted"]},
-	{"title": "Display", "sliders": ["ui_scale"], "notes": ["settings_keeps_running"], "toggles": ["fullscreen", "reduce_motion", "share_play_data"]},
+	{"title": "Display", "sliders": ["ui_scale"], "notes": ["settings_round_waits"], "toggles": ["fullscreen", "reduce_motion", "share_play_data"]},
 ]
 const WORDS: Dictionary = {
 	"settings_tab_general": "Sound & display",
 	"settings_tab_keys": "Key mapping",
 	"settings_back": "Back to game   ·   Esc",
 	"settings_keys_help": "Click a binding, then press a key. Keys use physical keyboard positions. Esc (settings / cancel choice) and Tab (village / ritual) stay fixed; analog stick movement stays available.",
-	"settings_keeps_running": "Movement and the round timer continue, including while choosing a key.",
+	"settings_round_waits": "The round waits while this page is open.",
 	"setting_master": "Master volume",
 	"setting_music": "Background music",
 	"setting_footsteps": "Footsteps",

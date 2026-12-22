@@ -41,6 +41,7 @@ var password_input: LineEdit
 var unlock_button: Button
 var feedback_label: Label
 var _level_choices: VBoxContainer
+var _level_grid: GridContainer
 ## The password prompt and its row; both go once the seal is open.
 var _password_section: Array[Control] = []
 var _menu: VBoxContainer
@@ -71,6 +72,12 @@ func configure(area_id: String, areas: Array[String], progress: bool = false) ->
 		_refresh()
 
 
+## Keyboard and gamepad start on Continue and move from there.
+func focus_first() -> void:
+	if visible:
+		continue_button.grab_focus()
+
+
 ## Without saved progress there is nothing to lose, so the new game starts at once.
 func request_new_game() -> void:
 	if has_progress:
@@ -91,8 +98,8 @@ func submit_password(value: String) -> bool:
 		feedback_label.add_theme_color_override("font_color", GOLD)
 		feedback_label.show()
 		password_input.clear()
-		password_input.release_focus()
 		_refresh()
+		_level_grid.get_child(0).grab_focus()
 	return true
 
 
@@ -196,13 +203,14 @@ func _build_controls() -> void:
 	_menu.add_child(_level_choices)
 	_level_choices.add_child(_label("CHOOSE YOUR LEVEL", 13, GOLD))
 	var level_grid := GridContainer.new()
+	_level_grid = level_grid
 	level_grid.columns = 2
 	level_grid.add_theme_constant_override("h_separation", 10)
 	level_grid.add_theme_constant_override("v_separation", 10)
 	_level_choices.add_child(level_grid)
 	for index in range(Areas.IDS.size()):
 		_level_button(level_grid, "%d · %s" % [index + 1, Areas.words(Areas.IDS[index], "level")], Areas.IDS[index])
-	var note: Label = _label("Your existing upgrades are kept. Each place has its own circle.", 13, MUTED)
+	var note: Label = _label("A later level also finishes every circle before it. Your save as it was is kept beside it as progression.json.previous.", 13, MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_level_choices.add_child(note)
 

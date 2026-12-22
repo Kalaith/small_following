@@ -106,6 +106,9 @@ var village_input: Node
 func _ready() -> void:
 	# A 1920x1080 layout: bigger windows show more room, not bigger text.
 	ScreenFit.watch(get_tree().root)
+	# Settings pause the tree: the world stops while menus, music and input carry on.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	actors().process_mode = Node.PROCESS_MODE_PAUSABLE
 	get_viewport().size_changed.connect(func() -> void: area.fit_camera())
 	area = AreaBuilder.new(self)
 	crew = HelperCrew.new(self)
@@ -233,6 +236,7 @@ func show_title() -> void:
 	var open_areas: Array[String] = Areas.IDS.filter(progression.is_area_unlocked)
 	title_screen.configure(progression.active_area, open_areas, progression.has_progress())
 	title_screen.show()
+	title_screen.focus_first()
 	if not progression.last_error.is_empty():
 		title_screen.show_error(progression.last_error)
 
@@ -293,7 +297,8 @@ func audiences() -> Array[Node2D]:
 
 
 func _process(delta: float) -> void:
-	advance_round(delta)
+	if not get_tree().paused:
+		advance_round(delta)
 	_update_hud()
 	if DisplayServer.get_name() != "headless" and settings.values.fullscreen != settings_wiring.is_fullscreen():
 		settings.values.fullscreen = settings_wiring.is_fullscreen()
@@ -332,10 +337,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		game_audio.toggle_voice()
 	elif settings_screen.visible or ending_screen.visible:
 		return
+	elif ritual_screen.demo_message_visible() and not event.is_action_pressed("toggle_ritual"):
+		# Its own focused buttons answer; the keys behind it wait.
+		return
 	elif event.is_action_pressed("next_round"):
 		start_next_round()
 	elif event.is_action_pressed("buy_upgrade") and ritual_screen.visible:
-		purchase_upgrade(ritual_screen.selected_id, ritual_screen.get_selected_rank())
+		# A finished circle has nothing left to buy; the same key opens the road onward.
+		if ritual_screen.is_circle_complete():
+			ritual_screen.open_demo_message()
+		else:
+			purchase_upgrade(ritual_screen.selected_id, ritual_screen.get_selected_rank())
+	elif event.is_action_pressed("return_area") and ritual_screen.visible:
+		ritual_screen.return_to_previous_area()
 	elif event.is_action_pressed("toggle_ritual") and not round_active:
 		set_ritual_visible(not ritual_screen.visible)
 
@@ -348,12 +362,17 @@ func set_settings_visible(value: bool) -> void:
 	if value:
 		ritual_screen.dismiss_demo_message()
 	settings_screen.visible = value
+	get_tree().paused = value and not title_active
+	if value:
+		game_audio.stop_speech()
 	settings_button.visible = not value and not title_active
 	if value:
 		settings_wiring.refresh()
 		settings_screen.focus_first()
 	else:
-		if ending_screen.visible:
+		if title_active:
+			title_screen.focus_first()
+		elif ending_screen.visible:
 			ending_screen.focus_button()
 		if not settings_wiring.settings_timer.is_stopped():
 			settings_wiring.save_now()
@@ -362,6 +381,12 @@ func set_settings_visible(value: bool) -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(settings_wiring.settings_timer) and not settings_wiring.settings_timer.is_stopped():
 		settings.save_settings()
+
+
+## Rounds save when they end; closing or leaving the window mid-round saves too.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT] and catalog_ready and round_active and not title_active:
+		progression.save_progress()
 
 
 func exit_game() -> void:

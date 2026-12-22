@@ -171,7 +171,7 @@ func configure_destination(area_id: String = "", destination_title: String = "")
 func configure_return(area_id: String = "", area_title: String = "") -> void:
 	_return_id = area_id
 	if is_instance_valid(return_area_button):
-		return_area_button.text = "Return to " + area_title if not area_id.is_empty() else ""
+		return_area_button.text = "Return to %s  ·  %s" % [area_title, Keys.hint("return_area")] if not area_id.is_empty() else ""
 	if _built:
 		update_state(_round_recruits)
 
@@ -181,7 +181,7 @@ func update_state(round_recruits: int = 0) -> void:
 	if not _built:
 		return
 	_hint_label.text = "%s%s%s%s / D-pad: select   ·   %s: inscribe" % [Keys.hint("ritual_nav_up"), Keys.hint("ritual_nav_down"), Keys.hint("ritual_nav_left"), Keys.hint("ritual_nav_right"), Keys.hint("buy_upgrade")]
-	_demo_hint.text = "Esc: dismiss / Tab: village / %s: next round" % Keys.hint("next_round")
+	_demo_hint.text = "Esc: dismiss / Tab: village"
 	_subtitle_label.text = AreaText.subtitle(circle_area, _progression, _round_recruits)
 	_title_label.text = AreaText.words(circle_area, "title")
 	return_area_button.visible = not _return_id.is_empty()
@@ -246,7 +246,7 @@ func update_state(round_recruits: int = 0) -> void:
 	completion_button.text = "Inner circle lit / Open" if complete else "Inner circle / Earn every rank"
 	completion_button.tooltip_text = "All ranks are yours. Open the lit centre." if complete else "Purchase every rank in this circle to light its centre."
 	if not _destination_id.is_empty() and complete:
-		completion_button.text = "Circle complete / Travel"
+		completion_button.text = "Circle complete / Travel  ·  " + Keys.hint("buy_upgrade")
 		completion_button.tooltip_text = "Open the route to " + _destination_title + "."
 	var completion_words: Dictionary = AreaText.completion(circle_area, _progression, _destination_title if not _destination_id.is_empty() else "")
 	demo_message_label.text = completion_words.title
@@ -343,11 +343,17 @@ func demo_message_visible() -> bool:
 	return is_instance_valid(_demo_overlay) and _demo_overlay.visible and visible
 
 
+func return_to_previous_area() -> void:
+	if not _return_id.is_empty():
+		travel_requested.emit(_return_id)
+
+
 func open_demo_message() -> bool:
 	if not visible or not is_circle_complete() or not is_instance_valid(_demo_overlay):
 		return false
 	# One reusable in-scene panel; opening it neither rewards nor persists anything.
 	_demo_overlay.show()
+	(destination_button if destination_button.visible else demo_continue_button).grab_focus()
 	pointer.reset_gesture()
 	return true
 
@@ -453,6 +459,10 @@ func navigate(direction: Vector2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if demo_message_visible() and event.is_action_pressed("ui_cancel"):
+		dismiss_demo_message()
+		get_viewport().set_input_as_handled()
+		return
 	if not visible or not pointer.enabled or demo_message_visible():
 		return
 	if circle_area == Progression.UNI_AREA and _argument_card_input(event):
@@ -611,10 +621,7 @@ func _build_controls() -> void:
 	completion_button.pressed.connect(open_demo_message)
 	return_area_button = _button("Return to Bramblewick", false)
 	return_area_button.add_theme_font_size_override("font_size", 13)
-	return_area_button.pressed.connect(func() -> void:
-		if not _return_id.is_empty():
-			travel_requested.emit(_return_id)
-	)
+	return_area_button.pressed.connect(return_to_previous_area)
 	return_area_button.hide()
 	argument_cards = ArgumentCards.new()
 	argument_cards.name = "ArgumentCards"

@@ -21,7 +21,8 @@ const UI_SCALE_RANGE := Vector2(0.75, 1.5)
 const KEY_ACTIONS: Dictionary = {
 	"move_left": "Move left", "move_right": "Move right",
 	"move_up": "Move up", "move_down": "Move down",
-	"next_round": "Next round", "buy_upgrade": "Buy upgrade",
+	"next_round": "Next round", "buy_upgrade": "Buy upgrade / travel",
+	"return_area": "Return to previous area",
 	"toggle_audio": "Mute all sound", "toggle_voice": "Mute speech",
 	"toggle_fullscreen": "Fullscreen",
 	"ritual_nav_up": "Graph: move up", "ritual_nav_down": "Graph: move down",
@@ -29,7 +30,8 @@ const KEY_ACTIONS: Dictionary = {
 }
 ## One gamepad button per action; analog movement and every keyboard slot stay intact.
 const PAD_ACTIONS: Dictionary = {
-	"next_round": "Next round", "buy_upgrade": "Buy upgrade",
+	"next_round": "Next round", "buy_upgrade": "Buy upgrade / travel",
+	"return_area": "Return to previous area",
 	"ritual_nav_up": "Graph: move up", "ritual_nav_down": "Graph: move down",
 	"ritual_nav_left": "Graph: move left", "ritual_nav_right": "Graph: move right",
 }

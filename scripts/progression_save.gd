@@ -46,12 +46,19 @@ func file() -> JsonSave:
 ## the next rounds' writes. A failed copy or write changes nothing.
 func start_new_game() -> bool:
 	progression.last_error = ""
-	if not file().writes_blocked and not _file.keep_previous():
-		return progression._fail("Cannot keep a copy of the current save, so it was not replaced.")
+	if not keep_copy():
+		return false
 	var fresh: Dictionary = {"schema_version": progression.SAVE_VERSION, "coins": 0, "total_recruits": 0, "available_recruits": 0, "round_number": 1, "purchased": {}, "encounter_stage": 0, "fair_stage": 0, "uni_stage": 0, "uni_loadout": [], "rose_king_won": false, "abbey_pope_won": false, "active_area": "bramblewick", "level_select_unlocked": false}
 	if not write(fresh):
 		return false
 	apply(fresh)
+	return true
+
+
+## Copies the save to `.previous` before something replaces it outright.
+func keep_copy() -> bool:
+	if not file().writes_blocked and not _file.keep_previous():
+		return progression._fail("Cannot keep a copy of the current save, so it was not replaced.")
 	return true
 
 
