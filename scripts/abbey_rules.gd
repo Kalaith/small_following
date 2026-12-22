@@ -3,6 +3,7 @@ extends RefCounted
 ## numbers the abbey circle changes. Static, so progression and this never hold
 ## each other. Callers cache the numbers per round rather than asking per frame.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Areas = preload("res://scripts/areas.gd")
 const AREA_ID: String = "abbey"
 
 
@@ -31,17 +32,51 @@ static func fellowship_complete(p: RefCounted) -> bool:
 	return counts.y > 0 and counts.x == counts.y
 
 
-## The Pope takes his seat for a pilgrim the King approved who brings every follower.
+## The bosses of one area still to convince, by title, in the order they come.
+static func bosses_left_in(p: RefCounted, area: String) -> Array[String]:
+	var bosses: Array = []
+	var won: int = 0
+	match area:
+		"bramblewick":
+			bosses = Balance.list("encounters.opponents")
+			won = p.encounter_stage
+		"lantern_fair":
+			bosses = Balance.list("fair.bosses")
+			won = p.fair_stage
+		"university":
+			bosses = Balance.list("university.bosses")
+			won = p.uni_stage
+		"rosecourt":
+			bosses = [{"title": "The King"}]
+			won = 1 if p.rose_king_won else 0
+	var titles: Array[String] = []
+	for boss in bosses.slice(won):
+		titles.append(String(boss.title))
+	return titles
+
+
+## Every boss on the road to the abbey still to convince, in travel order.
+static func bosses_left(p: RefCounted) -> Array[Dictionary]:
+	var left: Array[Dictionary] = []
+	for area in Areas.IDS:
+		for title in bosses_left_in(p, area):
+			left.append({"title": title, "area": area})
+	return left
+
+
+## The Pope takes his seat for a pilgrim who convinced every boss on the road,
+## the King last, and who brings every follower. Travel itself never asks this.
 static func pope_present(p: RefCounted) -> bool:
-	return p.abbey_pope_won or (p.rose_king_won and fellowship_complete(p))
+	return p.abbey_pope_won or (bosses_left(p).is_empty() and fellowship_complete(p))
 
 
 ## Why the throne is empty, for the HUD; empty when he is seated.
 static func throne_reason(p: RefCounted) -> String:
 	if pope_present(p):
 		return ""
-	if not p.rose_king_won:
-		return "The throne is empty: the Pope receives only a pilgrim with the King's approval"
+	var left: Array[Dictionary] = bosses_left(p)
+	if not left.is_empty():
+		return "The throne is empty: the Pope waits until every boss is convinced (%d left, next in %s: %s)" % [left.size(), Areas.title(left[0].area), left[0].title]
 	var counts: Vector2i = fellowship(p)
 	return "The throne is empty: the Pope will not see a pilgrim who walks alone (%d/%d follower inscriptions mastered)" % [counts.x, counts.y]
 

@@ -210,7 +210,8 @@ func _uni_context() -> String:
 func _rose_context() -> String:
 	if not game.round_active:
 		if game.progression.rose_king_won:
-			return "The King's approval is yours: the Pope will receive you."
+			var left: int = AbbeyRules.bosses_left(game.progression).size()
+			return "The King's approval is yours" + (": bring every follower before the Pope." if left == 0 else ", but the Pope waits on %d boss%s behind you." % [left, "" if left == 1 else "es"])
 		return "Round complete."
 	var king: Node2D = game.rose_king
 	if is_instance_valid(king) and king.listening:
@@ -241,6 +242,8 @@ func _abbey_context() -> String:
 	if not game.round_active:
 		if progression.abbey_pope_won:
 			return "The Pope has heard you. The campaign is won."
+		if not AbbeyRules.bosses_left(progression).is_empty():
+			return AbbeyRules.throne_reason(progression) + "."
 		var counts: Vector2i = AbbeyRules.fellowship(progression)
 		return "Round complete. Followers mastered: %d/%d." % [counts.x, counts.y]
 	if is_instance_valid(pope) and pope.listening:

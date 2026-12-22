@@ -24,8 +24,9 @@ Each map asks a different question:
 - **The abbey:** who will stand beside you?
 
 Story thread: winning the King gives the cultist his approval to go before
-the Pope. Beyond the story it has one effect: the Pope takes his seat only for
-a pilgrim who has it, and who has mastered every follower inscription (the
+the Pope. A finished circle opens the road on even with bosses left behind, but
+the Pope takes his seat only for a pilgrim who has convinced every boss on
+every map, the King included, and has mastered every follower inscription (the
 helper, Market Hand, Barker, Teaching Assistant and Page nodes, and the abbey's
 own Company). The Pope's ears stay closed until enough of the won stand before
 him, and only they move him until then, so no cultist reaches him alone. His

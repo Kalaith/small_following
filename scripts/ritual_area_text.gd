@@ -17,16 +17,20 @@ static func words(area: String, key: String) -> String:
 	return String(AREA_WORDS.get(area, AREA_WORDS["bramblewick"])[key])
 
 
-## The completion panel's two lines. Rosecourt's depends on the King, and so does
-## the road on from it: the abbey is open, but the Pope receives only his friend.
+## The completion panel's two lines. The road on is open whoever is left behind,
+## but the Pope receives only a pilgrim who convinced every boss, so it warns.
 static func completion(area: String, progression: RefCounted, destination: String) -> Dictionary:
-	var king_won: bool = is_instance_valid(progression) and progression.rose_king_won
+	var here: Array[String] = []
+	var left: int = 0
+	if is_instance_valid(progression):
+		here = AbbeyRules.bosses_left_in(progression, area)
+		left = AbbeyRules.bosses_left(progression).size()
+	if not here.is_empty() and not destination.is_empty():
+		return {"title": "The road to %s is open" % destination, "body": "Still unconvinced here: %s. You can travel on and come back, but the Pope will not receive you until every boss is convinced." % ", ".join(here)}
 	if area == "rosecourt" and not destination.is_empty():
-		if king_won:
+		if left == 0:
 			return {"title": "The road to %s is open" % destination, "body": "The King has given his approval: the Pope will receive you. Bring every follower."}
-		return {"title": "The road to %s is open" % destination, "body": "The Pope receives only a pilgrim with the King's approval. Win it in Rosecourt first."}
-	if area == "rosecourt":
-		return {"title": words(area, "complete"), "body": "Every inscription is yours. " + ("The King's approval is yours: go before the Pope." if king_won else "Win the King's approval, then go before the Pope.")}
+		return {"title": "The road to %s is open" % destination, "body": "The King has given his approval, but the Pope will not receive you until every boss behind you is convinced (%d left)." % left}
 	if not destination.is_empty():
 		return {"title": "The road to %s is open" % destination, "body": "Visit its separate circle and new listeners. Your progress in both towns is kept."}
 	return {"title": words(area, "complete"), "body": words(area, "after")}
@@ -70,8 +74,9 @@ static func subtitle(area: String, progression: RefCounted, round_recruits: int)
 			text = "THE HILLTOP ABBEY  /  %d NEW FOLLOWERS  /  " % round_recruits
 			if progression.abbey_pope_won:
 				text += "THE POPE HAS HEARD YOU"
-			elif not progression.rose_king_won:
-				text += "The Pope needs the King's approval"
+			elif not AbbeyRules.bosses_left(progression).is_empty():
+				var next: Dictionary = AbbeyRules.bosses_left(progression)[0]
+				text += "BOSSES LEFT %d / Next: %s" % [AbbeyRules.bosses_left(progression).size(), next.title]
 			else:
 				text += "FOLLOWERS %d/%d / %s" % [fellowship.x, fellowship.y, "The Pope will receive you" if fellowship.x == fellowship.y else "Master every follower inscription"]
 	return text
