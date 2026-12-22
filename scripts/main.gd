@@ -528,6 +528,7 @@ func purchase_upgrade(id: String, expected_rank: int = -1) -> bool:
 func apply_upgrades() -> void:
 	player.movement_speed = Balance.number("round.base_run_speed") * progression.run_multiplier()
 	player.dash_enabled = progression.dash_unlocked()
+	player.dash_cooldown = progression.dash_cooldown()
 	area.apply_upgrades()
 	crew.apply()
 

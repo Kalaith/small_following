@@ -19,8 +19,6 @@ static func effect_text(progression: RefCounted, by_id: Dictionary, id: String, 
 				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f") + SpeechCap.preview_note(float(current.get("speech_frequency", 0.0)), step))
 			"conviction_add":
 				lines.append(_pair("Conviction / phrase", float(current.get("conviction", 0.0)), step, "%.2f"))
-			"run_speed_add":
-				lines.append(_pair("Running / base speed", float(current.get("run_multiplier", 0.0)), step, "%.2f"))
 			"abbey_plea_add":
 				lines.append(_pair("Plea strength / follower (x)", AbbeyRules.plea_multiplier(progression), step, "%.2f"))
 			"abbey_plea_walk_add":

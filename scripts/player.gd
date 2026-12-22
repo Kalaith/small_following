@@ -15,8 +15,9 @@ var reduce_motion: bool = false
 var _flutter_amount: float = 0.0
 var _cloth_time: float = 0.0
 var _look_direction: Vector2 = Vector2.DOWN
-## Unlocked by the Fairground Dash; a short burst on a cooldown.
+## Unlocked by the Fairground Dash; a short burst on a cooldown (main sets both).
 var dash_enabled: bool = false
+var dash_cooldown: float = _Balance.number("round.dash_cooldown")
 var _dash_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _dash_direction: Vector2 = Vector2.ZERO
@@ -37,24 +38,44 @@ func _physics_process(delta: float) -> void:
 		var remaining: Vector2 = walk_target - global_position
 		if remaining.length() <= ARRIVAL_DISTANCE:
 			clear_walk_target()
+			_dash_left = 0.0
 		else:
 			# Shorten the final step instead of oscillating across the destination.
-			input_direction = remaining / maxf(movement_speed * delta, remaining.length())
+			input_direction = remaining / maxf(_speed() * delta, remaining.length())
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
-	if dash_enabled and _dash_left <= 0.0 and _dash_cooldown_left <= 0.0 and Input.is_action_just_pressed("dash"):
+	# Held, the key dashes again as soon as it is ready.
+	if Input.is_action_pressed("dash") and _start_dash():
 		_dash_direction = input_direction if not input_direction.is_zero_approx() else _look_direction
-		_dash_left = _Balance.number("round.dash_seconds")
-		_dash_cooldown_left = _Balance.number("round.dash_cooldown")
 		clear_walk_target()
 	if _dash_left > 0.0:
 		_dash_left -= delta
-		input_direction = _dash_direction
+		# A double-tap's dash keeps its walk target, so it stops there.
+		if not has_walk_target:
+			input_direction = _dash_direction
 	var before: Vector2 = global_position
 	step_motion(input_direction, delta)
 	if has_walk_target:
 		_blocked_seconds = _blocked_seconds + delta if before.distance_to(global_position) < 0.1 else 0.0
 		if _blocked_seconds >= BLOCKED_SECONDS:
 			clear_walk_target()
+
+
+func _start_dash() -> bool:
+	if not dash_enabled or _dash_left > 0.0 or _dash_cooldown_left > 0.0:
+		return false
+	_dash_left = _Balance.number("round.dash_seconds")
+	_dash_cooldown_left = dash_cooldown
+	return true
+
+
+## Dash along the way to the current walk target, stopping there if it is close.
+func dash_to_target() -> void:
+	if has_walk_target and _start_dash():
+		_dash_direction = global_position.direction_to(walk_target)
+
+
+func _speed() -> float:
+	return movement_speed * (_Balance.number("round.dash_multiplier") if _dash_left > 0.0 else 1.0)
 
 
 func set_walk_target(at: Vector2) -> void:
@@ -79,7 +100,7 @@ func clear_walk_target() -> void:
 func step_motion(direction: Vector2, delta: float) -> void:
 	var previous_position: Vector2 = position
 	var move_direction: Vector2 = direction.limit_length(1.0)
-	velocity = move_direction * movement_speed * (_Balance.number("round.dash_multiplier") if _dash_left > 0.0 else 1.0)
+	velocity = move_direction * _speed()
 	move_and_slide()
 	position.x = clampf(position.x, world_bounds.position.x, world_bounds.end.x)
 	position.y = clampf(position.y, world_bounds.position.y, world_bounds.end.y)

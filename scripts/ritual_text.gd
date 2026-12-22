@@ -20,6 +20,8 @@ static func effect_text(progression: Progression, by_id: Dictionary, id: String,
 	var preview: Dictionary = Preview.build(progression, id)
 	var current: Dictionary = preview.get("current", {})
 	var next: Dictionary = preview.get("next", {})
+	if branch.ends_with("_run") and branch != "market_run":
+		return dash_effect_text(progression, by_id, id, complete)
 	if branch.begins_with("fair_"):
 		return fair_effect_text(progression, by_id, id, current, complete)
 	if branch.begins_with("uni_"):
@@ -82,6 +84,15 @@ static func effect_text(progression: Progression, by_id: Dictionary, id: String,
 	return "%s\n%.2f -> %.2f %s" % [heading, current_value, float(next[stat_key]), units]
 
 
+## The run branches after Bellmarket: the dash, then how soon it is ready again.
+static func dash_effect_text(progression: Progression, by_id: Dictionary, id: String, complete: bool) -> String:
+	var effect: Dictionary = by_id[id].effect
+	if effect.has("dash_unlock"):
+		return "THE DASH\n" + ("Ready: a quick burst" if complete else "Sealed -> a quick burst")
+	var text: String = "Dash ready again after (s)\n%.2f" % progression.dash_cooldown()
+	return text if complete else text + " -> %.2f" % progression.dash_cooldown(float(effect.dash_recharge_add))
+
+
 ## Fair inscriptions read their current value from progression and add the
 ## next rank's own effect, so the preview always matches what a purchase does.
 static func fair_effect_text(progression: Progression, by_id: Dictionary, id: String, current: Dictionary, complete: bool) -> String:
@@ -118,8 +129,6 @@ static func fair_effect_text(progression: Progression, by_id: Dictionary, id: St
 				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f") + SpeechCap.preview_note(float(current.get("speech_frequency", 0.0)), step))
 			"conviction_add":
 				lines.append(_pair("Conviction / phrase", float(current.get("conviction", 0.0)), step, "%.2f"))
-			"run_speed_add":
-				lines.append(_pair("Running / base speed", float(current.get("run_multiplier", 0.0)), step, "%.2f"))
 	return "\n".join(lines)
 
 
@@ -150,8 +159,6 @@ static func uni_effect_text(progression: Progression, by_id: Dictionary, id: Str
 				lines.append(_pair("Phrases / second", float(current.get("speech_frequency", 0.0)), step, "%.2f") + SpeechCap.preview_note(float(current.get("speech_frequency", 0.0)), step))
 			"conviction_add":
 				lines.append(_pair("Conviction / phrase", float(current.get("conviction", 0.0)), step, "%.2f"))
-			"run_speed_add":
-				lines.append(_pair("Running / base speed", float(current.get("run_multiplier", 0.0)), step, "%.2f"))
 			_:
 				# A faculty's Mastery: "uni_<argument>_conviction_add" or "_donation_add".
 				var argument: String = String(key).trim_prefix("uni_").get_slice("_", 0)

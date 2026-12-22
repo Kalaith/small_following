@@ -73,7 +73,7 @@ static func parse(p: RefCounted, raw: Variant) -> Variant:
 			return "First rank effect must match effect: " + entry.id
 		var movement_upgrade: bool = entry.branch == "run"
 		for rank_effect in effects:
-			movement_upgrade = movement_upgrade or rank_effect.has("run_speed_add")
+			movement_upgrade = movement_upgrade or rank_effect.has("run_speed_add") or rank_effect.has("dash_recharge_add")
 		if movement_upgrade:
 			for price in recruit_prices:
 				if price != 0:
