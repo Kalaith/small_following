@@ -16,13 +16,14 @@ const UniBoss = preload("res://scripts/uni_boss.gd")
 const Rosecourt = preload("res://scripts/rosecourt.gd")
 const RoseCourt = preload("res://scripts/rose_court.gd")
 const Abbey = preload("res://scripts/abbey.gd")
+const Guildmaster = preload("res://scripts/guildmaster.gd")
 const AbbeyProcession = preload("res://scripts/abbey_procession.gd")
 const WORLDS: Dictionary = {
 	"bramblewick": Village, "bellmarket": Market, "lantern_fair": Fair,
 	"university": University, "rosecourt": Rosecourt, "abbey": Abbey,
 }
 ## Nodes on main that belong to the current map and are freed with it.
-const MAP_NODES: Array[String] = ["encounter", "fair_boss", "uni_boss", "rose_court", "rose_king", "pope", "abbey_procession", "helper", "market_helper", "fair_helper", "uni_helper", "rose_helper"]
+const MAP_NODES: Array[String] = ["encounter", "guildmaster", "fair_boss", "uni_boss", "rose_court", "rose_king", "pope", "abbey_procession", "helper", "market_helper", "fair_helper", "uni_helper", "rose_helper"]
 
 var game: Node2D
 
@@ -249,6 +250,8 @@ func _kept_clear() -> Array[Vector2]:
 	match game.progression.active_area:
 		Areas.FIRST:
 			spots.append(Encounter.CENTER)
+		Market.AREA_ID:
+			spots.append_array(Guildmaster.stops())
 		Fair.AREA_ID:
 			for entry in Balance.list("fair.stages") + FairBoss.profiles():
 				spots.append(Balance.vec(entry.at))

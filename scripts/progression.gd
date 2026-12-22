@@ -8,7 +8,7 @@ const ProgressionSave = preload("res://scripts/progression_save.gd")
 const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const ProgressionCatalog = preload("res://scripts/progression_catalog.gd")
-const SAVE_VERSION: int = 8
+const SAVE_VERSION: int = 9
 const MAX_COUNTER: int = 1000000000
 const AREA_IDS: Array[String] = Areas.IDS
 const FAIR_BOSS_COUNT: int = 4
@@ -43,6 +43,10 @@ var uni_loadout: Array[String] = []
 var rose_king_won: bool = false
 ## The Pope has heard the cultist; the campaign is won. A lasting victory.
 var abbey_pope_won: bool = false
+## The Guildmaster of Bellmarket is convinced; a lasting victory.
+var market_guildmaster_won: bool = false
+## Ids of the leaders who stood by when the Pope was last won: they set the ending.
+var ending_leaders: Array[String] = []
 var coins: int = 0
 # Recruitment events are lifetime history; assigning supporters spends only availability.
 var total_recruits: int = 0
@@ -508,12 +512,25 @@ func complete_rose_king() -> bool:
 	return true
 
 
-## The Pope's reward once, then a lasting victory: the campaign's end.
-func complete_pope() -> bool:
-	if active_area != ABBEY_AREA or abbey_pope_won:
+## Bellmarket's boss: his reward once, then a lasting victory.
+func complete_guildmaster() -> bool:
+	if active_area != "bellmarket" or market_guildmaster_won:
 		return false
-	_add_earnings(Balance.integer("abbey.pope.reward"), 1)
+	_add_earnings(Balance.integer("market.guildmaster.reward"), 1)
+	market_guildmaster_won = true
+	save_progress()
+	return true
+
+
+## The Pope's reward once, then a lasting victory: the campaign's end. Won again
+## with `leaders` who were missing before, he pays nothing but the ending changes.
+func complete_pope(leaders: Array[String]) -> bool:
+	if active_area != ABBEY_AREA:
+		return false
+	if not abbey_pope_won:
+		_add_earnings(Balance.integer("abbey.pope.reward"), 1)
 	abbey_pope_won = true
+	ending_leaders.assign(leaders)
 	save_progress()
 	return true
 
@@ -625,6 +642,8 @@ func _grant_earlier_circles(candidate: Dictionary, target_index: int) -> void:
 		match earlier:
 			"bramblewick":
 				candidate.encounter_stage = 4
+			"bellmarket":
+				candidate.market_guildmaster_won = true
 			"lantern_fair":
 				candidate.fair_stage = FAIR_BOSS_COUNT
 			UNI_AREA:
@@ -663,7 +682,7 @@ func load_progress() -> bool:
 
 
 func has_progress() -> bool:
-	return coins > 0 or total_recruits > 0 or round_number > 1 or not purchased.is_empty() or encounter_stage > 0 or fair_stage > 0 or uni_stage > 0 or rose_king_won or abbey_pope_won or active_area != "bramblewick" or level_select_unlocked
+	return coins > 0 or total_recruits > 0 or round_number > 1 or not purchased.is_empty() or encounter_stage > 0 or fair_stage > 0 or uni_stage > 0 or market_guildmaster_won or rose_king_won or abbey_pope_won or active_area != "bramblewick" or level_select_unlocked
 
 
 ## Called every frame for speech and conviction, so this stays allocation-free.

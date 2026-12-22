@@ -16,6 +16,7 @@ const FairDirector = preload("res://scripts/fair_director.gd")
 const University = preload("res://scripts/university.gd")
 const Rosecourt = preload("res://scripts/rosecourt.gd")
 const Abbey = preload("res://scripts/abbey.gd")
+const AbbeyRules = preload("res://scripts/abbey_rules.gd")
 const EndingScreen = preload("res://scripts/ending_screen.gd")
 const VillageHud = preload("res://scripts/village_hud.gd")
 const AreaBuilder = preload("res://scripts/area_builder.gd")
@@ -59,6 +60,8 @@ var _wanderer_rng := RandomNumberGenerator.new()
 var _footprints: Array[Node] = []
 var added_gatherings: Dictionary = {}
 var encounter: Node2D = null
+## Bellmarket's Guildmaster, on the rounds of his stalls.
+var guildmaster: Node2D = null
 var helper: Node2D = null
 ## Bellmarket's second, amber-robed helper (Market Hand).
 var market_helper: Node2D = null
@@ -452,6 +455,11 @@ func advance_round(delta: float) -> void:
 		var speech_delta: float = encounter.advance_arrival(usable_delta)
 		speaking_to_opponent = encounter.arrived and player.global_position.distance_to(encounter.global_position) <= player.speaking_radius
 		encounter.advance_speech(speech_delta, speaking_to_opponent, progression.speech_interval(), progression.encounter_conviction(str(Encounter.profiles()[encounter.stage].id)))
+	if is_instance_valid(guildmaster) and not guildmaster.defeated:
+		# Walking, or not yet introduced, he yields to any group you can win.
+		var master_in_range: bool = player.global_position.distance_to(guildmaster.global_position) <= speak_radius
+		speaking_to_opponent = master_in_range and (guildmaster.hears() or not is_instance_valid(nearest_group))
+		guildmaster.advance(usable_delta, master_in_range, speaking_to_opponent, progression.speech_interval(), progression.conviction_per_phrase())
 	if is_instance_valid(fair_boss) and not fair_boss.defeated:
 		# A headliner who can hear you comes first. A deaf one yields to any group
 		# that can; with no such group nearby he still gets your unheard phrases.
@@ -619,7 +627,7 @@ func round_seconds() -> float:
 ## The Pope has heard the cultist: the round closes and the ending plays.
 func finish_campaign() -> void:
 	seconds_left = 0.0
-	ending_screen.open(progression.round_number, progression.total_recruits, progression.coins)
+	ending_screen.open(AbbeyRules.ending(progression), progression.round_number, progression.total_recruits, progression.coins)
 
 
 func _build_ending() -> void:

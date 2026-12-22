@@ -48,6 +48,7 @@
     ]
   },
   "market": {
+    "guildmaster": {"conviction": 600.0, "rebuttals": 2, "decay": 60.0, "reward": 400, "stops": [[560, 520], [1010, 500], [690, 790]], "stay_seconds": 2.4, "walk_speed": 400.0, "requires": ["market_guild_unlock", "market_patron_unlock"]},
     "start": [780, 680],
     "roles": {
       "ordinary": {"conviction": 24.0, "donation": 10, "requires": ""},
@@ -56,13 +57,13 @@
     },
     "people": {
       "Baker": "ordinary", "Porter": "ordinary", "Shopper": "ordinary", "Cook": "ordinary", "Courier": "ordinary",
-      "Artisan": "guild", "Guildmaster": "guild",
+      "Artisan": "guild", "Journeyman": "guild",
       "Patron": "patron", "Collector": "patron"
     },
     "groups": [
       {"title": "Bread Court", "at": [565, 690], "people": ["Baker", "Porter", "Cook"]},
       {"title": "Cart Crossing", "at": [795, 470], "people": ["Porter", "Artisan", "Shopper"]},
-      {"title": "Guild Row", "at": [480, 440], "people": ["Artisan", "Guildmaster", "Courier"]},
+      {"title": "Guild Row", "at": [480, 440], "people": ["Artisan", "Journeyman", "Courier"]},
       {"title": "Silk Arcade", "at": [1045, 650], "people": ["Shopper", "Patron", "Courier"]},
       {"title": "Patron Steps", "at": [1080, 370], "people": ["Patron", "Collector", "Baker"]}
     ],
@@ -72,7 +73,7 @@
     },
     "wanderers": {
       "count": 6,
-      "people": ["Shopper", "Courier", "Porter", "Artisan", "Cook", "Patron", "Baker", "Guildmaster", "Courier", "Collector"]
+      "people": ["Shopper", "Courier", "Porter", "Artisan", "Cook", "Patron", "Baker", "Journeyman", "Courier", "Collector"]
     }  },
   "fair": {
     "start": [780, 960],
@@ -297,6 +298,27 @@
       {"id": "rector", "area": "university", "title": "the Rector of Quillmoor", "at": [1270, 306]},
       {"id": "king", "area": "rosecourt", "title": "the King of Rosecourt", "at": [1205, 300]}
     ],
+    "endings": {
+      "opening": [
+        "Before the great doors of the abbey the Pope raised one hand, and the whole hillside fell quiet.",
+        "\"I am asked to hear many voices,\" said the Pope. \"I was not asked to hear all of them at once.\""
+      ],
+      "full": {
+        "title": "THE POPE HAS HEARD YOU",
+        "lines": [
+          "The Priest, the Guildmaster, the Ringmaster, the Rector and the King stood shoulder to shoulder beside the little robed cultist whom no one had thought to take seriously. Behind them stood every follower who had ever walked the long road.",
+          "No one was left behind, and no one was left to say otherwise. A following that began as one small voice in a village square was no longer small."
+        ]
+      },
+      "partial_close": "The Pope was moved, but the following was not whole. The road back is still open: win those you left behind, and stand before him again.",
+      "missing": {
+        "priest": {"title": "THE SECOND POPE", "line": "Down in Bramblewick the Priest, whom no one had come back to convince, sewed himself a taller hat, climbed onto the well and declared himself the new Pope. He set out to lead the people away from you, and half the village where it all began went with him."},
+        "guildmaster": {"title": "THE PRICE OF BELIEF", "line": "In Bellmarket the Guildmaster, never won over, put a price on belief. Every stall now sells its own small blessing, and yours is always the one marked down."},
+        "ringmaster": {"title": "THE GREATER SHOW", "line": "The Ringmaster, seeing his crowds walk off up the hill, pitched a bigger tent across the road. He performs your pilgrimage twice nightly, with a lion in it, and most people prefer his version."},
+        "rector": {"title": "THE LONG FOOTNOTE", "line": "At Quillmoor the Rector, never answered, published nine volumes proving that none of this had happened. They are taught to every first-year, and you appear once, in a footnote."},
+        "king": {"title": "THE CLOSED GATES", "line": "The King, who heard of it all from a gardener, shut the gates of Rosecourt and forbade purple robes within sight of the roses. The Pope's word stops at his wall."}
+      }
+    },
     "fellowship": {"branches": ["helper", "market_follower", "fair_follower", "uni_assistant", "abbey_follower"], "ids": ["rose_trusted_2", "rose_trusted_4", "rose_trusted_5"]},
     "helper": {
       "teal": {"walk_speed": 170.0, "phrase_seconds": 1.0, "conviction_per_phrase": 150.0},

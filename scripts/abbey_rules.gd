@@ -39,6 +39,9 @@ static func bosses_left_in(p: RefCounted, area: String) -> Array[String]:
 		"bramblewick":
 			bosses = Balance.list("encounters.opponents")
 			won = p.encounter_stage
+		"bellmarket":
+			bosses = [{"title": "The Guildmaster"}]
+			won = 1 if p.market_guildmaster_won else 0
 		"lantern_fair":
 			bosses = Balance.list("fair.bosses")
 			won = p.fair_stage
@@ -54,27 +57,47 @@ static func bosses_left_in(p: RefCounted, area: String) -> Array[String]:
 	return titles
 
 
-## Whether an area's leader, its last boss, will speak for the cultist. Bellmarket
-## has no boss: its Guildmaster comes once the market's circle is complete.
-static func leader_won(p: RefCounted, area: String) -> bool:
-	if area == "bellmarket":
-		return p.is_circle_complete(area)
-	return bosses_left_in(p, area).is_empty()
-
-
-## The leaders of the earlier maps ("abbey.leaders"), in travel order, who are won
+## The leaders of the earlier maps ("abbey.leaders"), each its last boss, who are won
 ## or, with `won` false, still missing. The won walk to the Pope's throne each
 ## round, and he is moved only by the share of all the leaders standing there.
 static func leaders(p: RefCounted, won: bool = true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for leader in Balance.list("abbey.leaders"):
-		if leader_won(p, String(leader.area)) == won:
+		if bosses_left_in(p, String(leader.area)).is_empty() == won:
 			result.append(leader)
 	return result
 
 
 static func leader_count() -> int:
 	return Balance.list("abbey.leaders").size()
+
+
+## The Pope has nothing more to hear: he was won, and by every leader won so far.
+## One won since then means he can be faced again, for a fuller ending.
+static func pope_settled(p: RefCounted) -> bool:
+	return p.abbey_pope_won and leaders(p).all(func(leader: Dictionary) -> bool: return String(leader.id) in p.ending_leaders)
+
+
+## The ending for the leaders who stood by when he was last won: its heading,
+## its paragraphs and how many stood there. Each one missing adds their chapter,
+## and the first of them on the road names it. Text is "abbey.endings".
+static func ending(p: RefCounted) -> Dictionary:
+	var text: Dictionary = Balance.dict("abbey.endings")
+	var lines: Array = text.opening.duplicate()
+	var title: String = ""
+	for leader in Balance.list("abbey.leaders"):
+		if String(leader.id) in p.ending_leaders:
+			continue
+		var chapter: Dictionary = text.missing[leader.id]
+		title = String(chapter.title) if title.is_empty() else title
+		lines.append(chapter.line)
+	var complete: bool = title.is_empty()
+	if complete:
+		title = String(text.full.title)
+		lines.append_array(text.full.lines)
+	else:
+		lines.append(text.partial_close)
+	return {"title": title, "lines": lines, "complete": complete, "stood": p.ending_leaders.size()}
 
 
 ## The Pope takes his seat for a pilgrim who brings every follower. Leaders left

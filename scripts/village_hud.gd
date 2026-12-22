@@ -143,8 +143,12 @@ func _town_context() -> String:
 	if game.progression.active_area == Areas.FIRST:
 		if game.progression.map_complete():
 			return "Bramblewick complete!" + ("" if not game.round_active else "  Enjoy the village.")
+	elif is_instance_valid(game.guildmaster) and not game.guildmaster.defeated:
+		var master: String = _guildmaster_context()
+		if not master.is_empty():
+			return master
 	elif game.progression.is_circle_complete():
-		return "Bellmarket circle complete!  Keep exploring or return to Bramblewick."
+		return "Bellmarket is won!  Keep exploring or return to Bramblewick."
 	if not game.round_active:
 		return "Round complete."
 	if is_instance_valid(game.encounter) and not game.encounter.defeated:
@@ -152,6 +156,24 @@ func _town_context() -> String:
 	if is_instance_valid(game.nearest_group):
 		return "Speaking with %s..." % game.nearest_group.group_name
 	return "Walk around props; stand near a gathering to speak."
+
+
+## The Guildmaster carries no text, so his terms are named here.
+func _guildmaster_context() -> String:
+	var master: Node2D = game.guildmaster
+	if not game.round_active:
+		return "Round complete. The Guildmaster of Bellmarket is still to be won."
+	if is_instance_valid(game.nearest_group):
+		return ""
+	if not master.listening:
+		return "The Guildmaster makes the rounds of his stalls - meet him at one"
+	if not master.introduced:
+		return "The Guildmaster hears no one without both a Guild and a Patron introduction"
+	if master.walking():
+		return "The bell has rung: keep up with the Guildmaster to his next stall"
+	if master.rebuttals_left > 0:
+		return "The Guildmaster haggles over your first phrases..."
+	return "Bargaining with the Guildmaster... %d%%" % floori(100.0 * master.progress / master.conviction())
 
 
 func _fair_context() -> String:
@@ -239,8 +261,10 @@ func _abbey_context() -> String:
 	var progression = game.progression
 	var pope: Node2D = game.pope
 	if not game.round_active:
-		if progression.abbey_pope_won:
-			return "The Pope has heard you. The campaign is won."
+		if AbbeyRules.pope_settled(progression):
+			if AbbeyRules.leaders(progression, false).is_empty():
+				return "The Pope has heard you, with every leader at your side. The campaign is won."
+			return "The Pope has heard you. Win the leaders you left behind and he will hear you again."
 		var missing: Array[Dictionary] = AbbeyRules.leaders(progression, false)
 		if not missing.is_empty():
 			return "%d of %d leaders came with you. Still to win: %s." % [AbbeyRules.leader_count() - missing.size(), AbbeyRules.leader_count(), ", ".join(missing.map(func(leader: Dictionary) -> String: return String(leader.title)))]
@@ -260,7 +284,7 @@ func _abbey_context() -> String:
 		if next >= 0:
 			return "%s: %s, %.0f conviction / %d gold - then they plead for you" % [group.group_name, group.listener_profiles[next].role, group.listener_conviction_required(next), group.listener_donation(next)]
 		return "Speaking with %s..." % group.group_name
-	if progression.abbey_pope_won:
+	if AbbeyRules.pope_settled(progression):
 		return "The Pope has heard you.  Enjoy the abbey."
 	if is_instance_valid(pope) and pope.present:
 		return "The Pope: %d%% moved   ·   %d of %d advocates   ·   %d of %d leaders beside him" % [floori(100.0 * pope.progress / pope.conviction()), pope.standing(), pope.needed(), game.abbey_procession.leaders_standing(), AbbeyRules.leader_count()]
@@ -318,7 +342,7 @@ func refresh() -> void:
 func _helper_story() -> String:
 	if not game.round_active or is_instance_valid(game.nearest_group):
 		return ""
-	for boss in [game.pope, game.rose_king, game.uni_boss, game.fair_boss]:
+	for boss in [game.pope, game.rose_king, game.uni_boss, game.fair_boss, game.guildmaster]:
 		if is_instance_valid(boss) and boss.listening:
 			return ""
 	for each in game.helpers():

@@ -48,7 +48,7 @@ static func subtitle(area: String, progression: RefCounted, round_recruits: int)
 				if progression.encounter_stage > 0:
 					text += " / Town resistance: prices +%d%%" % roundi((progression.resistance_price_multiplier() - 1.0) * 100.0)
 		"bellmarket":
-			text = "BELLMARKET  /  %d NEW FOLLOWERS  /  FIVE PATHS, YOUR CHOICE" % round_recruits
+			text = "BELLMARKET  /  %d NEW FOLLOWERS  /  %s" % [round_recruits, "GUILDMASTER CONVINCED" if progression.market_guildmaster_won else "Win the Guildmaster on his rounds"]
 		"university":
 			var debaters: Array[String] = ["Debate Captain", "Logician", "Astronomer", "Rector"]
 			text = "QUILLMOOR  /  %d NEW FOLLOWERS  /  " % round_recruits
@@ -69,8 +69,8 @@ static func subtitle(area: String, progression: RefCounted, round_recruits: int)
 		"abbey":
 			var fellowship: Vector2i = AbbeyRules.fellowship(progression)
 			text = "THE HILLTOP ABBEY  /  %d NEW FOLLOWERS  /  " % round_recruits
-			if progression.abbey_pope_won:
-				text += "THE POPE HAS HEARD YOU"
+			if AbbeyRules.pope_settled(progression):
+				text += "THE POPE HAS HEARD YOU / LEADERS %d/%d" % [AbbeyRules.leaders(progression).size(), AbbeyRules.leader_count()]
 			else:
 				text += "LEADERS %d/%d / " % [AbbeyRules.leaders(progression).size(), AbbeyRules.leader_count()]
 				text += "FOLLOWERS %d/%d / %s" % [fellowship.x, fellowship.y, "The Pope will receive you" if fellowship.x == fellowship.y else "Master every follower inscription"]

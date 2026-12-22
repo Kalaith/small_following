@@ -1,22 +1,22 @@
 extends Control
-## The campaign's ending, shown once the Pope has heard the cultist. A quiet
+## The campaign's ending, shown once the Pope has heard the cultist; which one
+## depends on the leaders who stood by. A quiet
 ## full-screen page over the ritual screen; the player walks on from it.
 
 signal closed
 
+const AbbeyRules = preload("res://scripts/abbey_rules.gd")
 const Fonts = preload("res://scripts/fonts.gd")
 const INK := Color("110d1c")
 const LILAC := Color("d7b9ff")
 const WHITE := Color("f1e5ff")
 const MUTED := Color("aa96bb")
 const GOLD := Color("dbb879")
-const STORY: Array[String] = [
-	"Before the great doors of the abbey the Pope raised one hand, and the whole hillside fell quiet.",
-	"Pilgrims, brothers and cardinals stood beside the little robed cultist whom no one had thought to take seriously. And behind them stood every follower who had ever walked the long road: the helper in teal, the market hand, the barker, the page.",
-	"\"I am asked to hear many voices,\" said the Pope. \"I was not asked to hear all of them at once.\"",
-	"A following that began as one small voice in a village square was no longer small.",
-]
 
+var _heading: Label
+var _kicker: Label
+## Holds the ending's paragraphs, rebuilt each time it opens.
+var _story: VBoxContainer
 var _stats_label: Label
 var _button: Button
 
@@ -36,14 +36,14 @@ func _ready() -> void:
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(column)
-	var heading: Label = _label("THE POPE HAS HEARD YOU", 40, WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	Fonts.use_display(heading)
-	column.add_child(heading)
-	column.add_child(_label("THE END", 15, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
-	for paragraph in STORY:
-		var line: Label = _label(paragraph, 20, LILAC, HORIZONTAL_ALIGNMENT_CENTER)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		column.add_child(line)
+	_heading = _label("", 40, WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	Fonts.use_display(_heading)
+	column.add_child(_heading)
+	_kicker = _label("", 15, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	column.add_child(_kicker)
+	_story = VBoxContainer.new()
+	_story.add_theme_constant_override("separation", 18)
+	column.add_child(_story)
 	_stats_label = _label("", 16, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	column.add_child(_stats_label)
 	_button = Button.new()
@@ -55,8 +55,17 @@ func _ready() -> void:
 	column.add_child(_button)
 
 
-## `rounds` and `followers` are the whole campaign's.
-func open(rounds: int, followers: int, donations: int) -> void:
+## `ending` is AbbeyRules.ending; `rounds` and `followers` are the whole campaign's.
+func open(ending: Dictionary, rounds: int, followers: int, donations: int) -> void:
+	_heading.text = ending.title
+	_kicker.text = "%s   ·   %d OF %d LEADERS BESIDE YOU" % ["THE TRUE ENDING" if ending.complete else "AN ENDING", ending.stood, AbbeyRules.leader_count()]
+	for old in _story.get_children():
+		_story.remove_child(old)
+		old.queue_free()
+	for paragraph in ending.lines:
+		var line: Label = _label(paragraph, 20, LILAC, HORIZONTAL_ALIGNMENT_CENTER)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_story.add_child(line)
 	_stats_label.text = "%d rounds   ·   %d followers   ·   %d donations" % [rounds, followers, donations]
 	show()
 	focus_button()

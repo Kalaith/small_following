@@ -9,7 +9,7 @@ once built (they remain in Git history); `data/balance.json` and
 | # | Map | New mechanic | Final person to convince | State |
 | --- | --- | --- | --- | --- |
 | 1 | Bramblewick (village) | Debate opponents and their villagers | Priest of Bramblewick | Implemented |
-| 2 | Bellmarket (market) | Locked listeners opened by introductions; the amber Market Hand | - | Implemented |
+| 2 | Bellmarket (market) | Locked listeners opened by introductions; the amber Market Hand | The Guildmaster | Implemented |
 | 3 | The Lantern Fair | Interest against Distraction: a hard threshold with many ways over it, fast drain, stolen audiences; the moss-green Barker | The Ringmaster | Implemented |
 | 4 | Quillmoor University | Prepared arguments: academics only hear their own faculty's argument | The Rector | Implemented |
 | 5 | Rosecourt (the King's garden) | Whispered introductions: who you win first opens who listens next | The King | Implemented |
@@ -24,8 +24,7 @@ Each map asks a different question:
 - **The abbey:** who will stand beside you?
 
 Story thread: the cultist brings each earlier map's leader before the Pope: the
-Priest, the Guildmaster (Bellmarket has no boss, so he comes once its circle is
-complete), the Ringmaster, the Rector and the King. A finished circle opens the
+Priest, the Guildmaster, the Ringmaster, the Rector and the King. A finished circle opens the
 road on even with bosses left behind, but the won leaders stand beside the
 throne, and everything said there moves the Pope only by their share: two of
 five, two fifths. The Pope takes his seat for a pilgrim who has mastered every
@@ -35,7 +34,10 @@ own Company). The Pope's ears stay closed until enough of the won stand before
 him, and only they move him until then, so no cultist reaches him alone. His
 conviction, the advocates he needs and every plea are in `data/balance.json`
 ("abbey"). A full abbey circle is needed to win; the abbey's round is 30 seconds.
-Winning him shows the campaign's ending.
+Winning him shows the campaign's ending ("abbey.endings"): the true one with all
+five leaders, otherwise a chapter for each one missing (without the Priest, he
+declares himself the new Pope). Winning a missing leader later lets the Pope be
+faced again for a fuller ending.
 
 Shared rules for every new map:
 

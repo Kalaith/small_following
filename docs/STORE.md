@@ -25,7 +25,8 @@ Six places, each with its own way to win people over:
 - **Bramblewick**, a village with a skeptic, a town guard, a zealot and the
   priest, each sending their own people your way once convinced.
 - **Bellmarket**, where some stalls only listen after an introduction, and an
-  amber Market Hand works the crowd beside you.
+  amber Market Hand works the crowd beside you while the Guildmaster makes his
+  rounds.
 - **The Lantern Fair**, where you must be more interesting than the
   performers, the mimes and the Ringmaster himself.
 - **Quillmoor University**, where each faculty hears only the argument you
@@ -40,7 +41,8 @@ progress always carries forward, and every place has its own circle to finish.
 
 ## Feature list
 
-- A complete story across six areas, ending with the Pope.
+- A complete story across six areas, ending with the Pope, and an ending that
+  depends on which leaders you brought to stand beside you.
 - Short timed rounds of direct movement and talking, no menus in the way.
 - Six occult upgrade circles of about 36 nodes each.
 - Bosses with their own rules: rebuttals, decay, distraction, prepared

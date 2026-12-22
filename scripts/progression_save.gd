@@ -3,6 +3,7 @@ extends RefCounted
 ## schemas, and how saved state reaches progression. Progression owns the
 ## numbers; the shared toolkit's JsonSave owns the file (staged writes, backup
 ## recovery, damaged files kept as .corrupt, newer versions left untouched).
+const Balance = preload("res://addons/hatchery/core/balance.gd")
 const JsonSave = preload("res://addons/hatchery/storage/json_save.gd")
 
 ## Weak, because progression holds this helper; a strong pair would never be freed.
@@ -48,7 +49,7 @@ func start_new_game() -> bool:
 	progression.last_error = ""
 	if not keep_copy():
 		return false
-	var fresh: Dictionary = {"schema_version": progression.SAVE_VERSION, "coins": 0, "total_recruits": 0, "available_recruits": 0, "round_number": 1, "purchased": {}, "encounter_stage": 0, "fair_stage": 0, "uni_stage": 0, "uni_loadout": [], "rose_king_won": false, "abbey_pope_won": false, "active_area": "bramblewick", "level_select_unlocked": false, "furthest_area": 0}
+	var fresh: Dictionary = {"schema_version": progression.SAVE_VERSION, "coins": 0, "total_recruits": 0, "available_recruits": 0, "round_number": 1, "purchased": {}, "encounter_stage": 0, "fair_stage": 0, "uni_stage": 0, "uni_loadout": [], "market_guildmaster_won": false, "rose_king_won": false, "abbey_pope_won": false, "ending_leaders": [], "active_area": "bramblewick", "level_select_unlocked": false, "furthest_area": 0}
 	if not write(fresh):
 		return false
 	apply(fresh)
@@ -82,7 +83,7 @@ func load_file() -> bool:
 
 
 func snapshot() -> Dictionary:
-	return {"schema_version": progression.SAVE_VERSION, "coins": progression.coins, "total_recruits": progression.total_recruits, "available_recruits": progression.available_recruits, "round_number": progression.round_number, "purchased": progression.purchased.duplicate(true), "encounter_stage": progression.encounter_stage, "fair_stage": progression.fair_stage, "uni_stage": progression.uni_stage, "uni_loadout": progression.uni_loadout.duplicate(), "rose_king_won": progression.rose_king_won, "abbey_pope_won": progression.abbey_pope_won, "active_area": progression.active_area, "level_select_unlocked": progression.level_select_unlocked, "furthest_area": progression.furthest_area}
+	return {"schema_version": progression.SAVE_VERSION, "coins": progression.coins, "total_recruits": progression.total_recruits, "available_recruits": progression.available_recruits, "round_number": progression.round_number, "purchased": progression.purchased.duplicate(true), "encounter_stage": progression.encounter_stage, "fair_stage": progression.fair_stage, "uni_stage": progression.uni_stage, "uni_loadout": progression.uni_loadout.duplicate(), "market_guildmaster_won": progression.market_guildmaster_won, "rose_king_won": progression.rose_king_won, "abbey_pope_won": progression.abbey_pope_won, "ending_leaders": progression.ending_leaders.duplicate(), "active_area": progression.active_area, "level_select_unlocked": progression.level_select_unlocked, "furthest_area": progression.furthest_area}
 
 
 func apply(state: Dictionary) -> void:
@@ -98,6 +99,8 @@ func apply(state: Dictionary) -> void:
 	progression.uni_loadout.assign(state.get("uni_loadout", []))
 	progression.rose_king_won = bool(state.get("rose_king_won", false))
 	progression.abbey_pope_won = bool(state.get("abbey_pope_won", false))
+	progression.market_guildmaster_won = bool(state.get("market_guildmaster_won", false))
+	progression.ending_leaders.assign(state.get("ending_leaders", []))
 	progression.coins = int(state.coins)
 	progression.total_recruits = int(state.total_recruits)
 	progression.available_recruits = int(state.available_recruits)
@@ -123,7 +126,7 @@ func validated(raw: Variant) -> Dictionary:
 	for key in stages:
 		if not progression._integer_between(raw.get(key, 0), 0, stages[key]):
 			return {}
-	for key in ["rose_king_won", "abbey_pope_won", "level_select_unlocked"]:
+	for key in ["market_guildmaster_won", "rose_king_won", "abbey_pope_won", "level_select_unlocked"]:
 		if not raw.get(key, false) is bool:
 			return {}
 	var area: Variant = raw.get("active_area", "bramblewick")
@@ -135,7 +138,7 @@ func validated(raw: Variant) -> Dictionary:
 	normalized.available_recruits = int(raw.available_recruits) if schema >= 3 else int(raw.total_recruits)
 	for key in stages:
 		normalized[key] = int(raw.get(key, 0))
-	for key in ["rose_king_won", "abbey_pope_won", "level_select_unlocked"]:
+	for key in ["market_guildmaster_won", "rose_king_won", "abbey_pope_won", "level_select_unlocked"]:
 		normalized[key] = raw.get(key, false)
 	normalized.active_area = area
 	var furthest: int = progression.AREA_IDS.find(area)
@@ -151,6 +154,14 @@ func validated(raw: Variant) -> Dictionary:
 			normalized.purchased[id] = mini(int(owned), progression.max_rank(id))
 			furthest = maxi(furthest, progression.AREA_IDS.find(str(progression.find_upgrade(id).get("area", "bramblewick"))))
 	normalized.furthest_area = furthest
+	# Unknown or repeated leaders are dropped, as with the loadout below.
+	var stood: Array[String] = []
+	var saved_leaders: Variant = raw.get("ending_leaders", [])
+	if saved_leaders is Array:
+		for leader in Balance.list("abbey.leaders"):
+			if leader.id in saved_leaders:
+				stood.append(String(leader.id))
+	normalized.ending_leaders = stood
 	# The loadout is trimmed, never a reason to reject a save: unknown or repeated
 	# arguments are dropped, then any beyond the owned slots.
 	var loadout: Array[String] = []
