@@ -6,6 +6,7 @@ extends "res://addons/hatchery/ui/settings_panel.gd"
 
 const Keys = preload("res://addons/hatchery/input/key_bindings.gd")
 const Palette = preload("res://addons/hatchery/ui/palette.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 
 const SECTIONS: Array = [
 	{"title": "Sound", "sliders": ["master", "music", "footsteps", "speech"], "toggles": ["muted", "voice_muted"]},
@@ -77,6 +78,7 @@ static func _palette() -> Palette:
 	result.button_disabled = Color("2b2036")
 	result.body_size = 16
 	result.heading_size = 32
+	result.display_font = Fonts.DISPLAY
 	result.radius = 6
 	result.panel_radius = 18
 	result.margin = 30

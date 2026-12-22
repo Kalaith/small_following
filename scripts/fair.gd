@@ -5,6 +5,7 @@ extends Node2D
 ## People, Distraction and shows are balance data ("fair.*").
 
 const Village = preload("res://scripts/village.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const WORLD_SIZE := Vector2(1560, 1100)
@@ -136,8 +137,7 @@ func _draw() -> void:
 	_draw_lanterns(PackedVector2Array([Vector2(240, 600), Vector2(470, 640), Vector2(700, 600)]))
 	_draw_lanterns(PackedVector2Array([Vector2(860, 600), Vector2(1040, 440), Vector2(1220, 430), Vector2(1420, 470)]))
 	_draw_lanterns(PackedVector2Array([Vector2(160, 520), Vector2(380, 470), Vector2(640, 520)]))
-	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(706, 1080), "LANTERN FAIR", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("5f5a3e"))
+	draw_string(Fonts.DISPLAY, Vector2(706, 1080), "LANTERN FAIR", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("5f5a3e"))
 
 
 func _draw_juggling_boards(at: Vector2) -> void:
@@ -189,8 +189,7 @@ func _draw_hoops() -> void:
 		if lit:
 			draw_arc(at + Vector2(0, -26), 31.0, 0, TAU, 36, Color(1.0, 0.86, 0.4, 0.45), 2.0, true)
 	if bravo_left > 0.0:
-		var font := ThemeDB.fallback_font
-		draw_string(font, Vector2(735, 330), "Bravo!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("fff0b0"))
+		draw_string(Fonts.DISPLAY, Vector2(735, 330), "Bravo!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("fff0b0"))
 
 
 func _draw_lanterns(points: PackedVector2Array) -> void:

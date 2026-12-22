@@ -4,9 +4,6 @@ extends "res://addons/hatchery/testing/title_capture.gd"
 ## Run with --audio-driver Dummy --script res://tools/capture_title.gd [-- --details].
 
 
-const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
-
-
 func window_size() -> Vector2i:
 	return Vector2i(1600, 900)
 
@@ -22,6 +19,6 @@ func details() -> void:
 	await seconds(0.3)
 	await shot("title_new_game")
 	main.title_screen._new_game_confirm.hide()
-	CreditsPage.open(main.title_screen, null, main.title_screen.CREDIT_LINES)
+	main.title_screen.open_credits()
 	await seconds(0.5)
 	await shot("credits")

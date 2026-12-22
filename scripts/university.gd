@@ -7,6 +7,7 @@ extends Node2D
 ## ("university.*"); academics hear only a prepared argument.
 
 const Village = preload("res://scripts/village.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const WORLD_SIZE := Vector2(1560, 1100)
@@ -105,7 +106,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x - 18, 1040, 36, 60), Color("8d826e"))
 		draw_rect(Rect2(x - 22, 1032, 44, 12), Color("a69a83"))
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(683, 1088), "QUILLMOOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("4d4a3a"))
+	draw_string(Fonts.DISPLAY, Vector2(683, 1088), "QUILLMOOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("4d4a3a"))
 	for zone in [["OLD COURT", Vector2(150, 395)], ["NEW COURT", Vector2(1290, 375)], ["LIBRARY WALK", Vector2(718, 553)]]:
 		draw_string(font, zone[1], zone[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("5d5644"))
 

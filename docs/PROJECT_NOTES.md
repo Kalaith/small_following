@@ -16,6 +16,7 @@ The project holds only the game: `project.godot`, `scenes/`, `scripts/`, `data/`
 
 - **Compatibility** renderer.
 - The shared toolkit `../godot_toolkit` is linked as `res://addons/hatchery/` via `..\godot_toolkit\tools\Link-Toolkit.ps1 -ProjectDir .` (a Git-ignored junction; plain preloaded GDScript, not a plugin). Used: `core/balance.gd`, JSON/data-rule helpers, key/pad bindings, settings store, `JsonSave` (progression), tap-to-walk pointer, display/audio helpers, placeholder shapes. Game policy stays in `scripts/` (`settings_store.gd`: settings, rebindable actions; `progression_save.gd`: save schema, validation, migration; `village_input.gd`: where a tap may walk), plus the settings screen and ritual styling. Change toolkit code in `../godot_toolkit` under its own AGENTS.md.
+- Fonts (SIL Open Font License, texts beside them in `assets/fonts/`): Cabin (`body.tres`, semibold) is the project font, so `ThemeDB.fallback_font` is Cabin; Almendra Bold (`scripts/fonts.gd`, `DISPLAY`) is for titles and painted place names, not small text. A new font needs its licence in `Fonts.LICENCES`, which the credits page shows.
 - Feet origins and Y sorting for 2D actors/props. World collision is layer 2; player is layer 1.
 - What differs between areas by name, people or crowds is one row in `scripts/areas.gd`; bosses extend `scripts/boss.gd`.
 - Opening settings pauses the scene tree; main and its menus keep processing, `Actors` stops.

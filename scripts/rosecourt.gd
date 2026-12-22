@@ -7,6 +7,7 @@ extends Node2D
 ## original procedural geometry. Guests are balance data ("rosecourt.*").
 
 const Village = preload("res://scripts/village.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 const Ground = preload("res://scripts/ground_detail.gd")
 ## Larger than the other maps, so the salons stand well apart.
@@ -124,7 +125,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x - 16, 1500, 32, 60), Color("8d826e"))
 		DrawShapes.oval(self, Vector2(x, 1496), Vector2(20, 8), Color("c9a24f"))
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(1040, 1552), "ROSECOURT", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("5a2a3a"))
+	draw_string(Fonts.DISPLAY, Vector2(1040, 1552), "ROSECOURT", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("5a2a3a"))
 	for zone in [["LOWER LAWN", Vector2(80, 1200)], ["ORANGERY", Vector2(80, 850)], ["FOUNTAIN TERRACE", Vector2(1420, 680)], ["THE KING'S PAVILION", Vector2(200, 50)]]:
 		draw_string(font, zone[1], zone[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("5d4a44"))
 

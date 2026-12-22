@@ -4,6 +4,7 @@ extends Control
 
 signal closed
 
+const Fonts = preload("res://scripts/fonts.gd")
 const INK := Color("110d1c")
 const LILAC := Color("d7b9ff")
 const WHITE := Color("f1e5ff")
@@ -35,7 +36,9 @@ func _ready() -> void:
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(column)
-	column.add_child(_label("THE POPE HAS HEARD YOU", 40, WHITE, HORIZONTAL_ALIGNMENT_CENTER))
+	var heading: Label = _label("THE POPE HAS HEARD YOU", 40, WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	Fonts.use_display(heading)
+	column.add_child(heading)
 	column.add_child(_label("THE END", 15, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 	for paragraph in STORY:
 		var line: Label = _label(paragraph, 20, LILAC, HORIZONTAL_ALIGNMENT_CENTER)

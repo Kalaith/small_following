@@ -7,6 +7,7 @@ signal settings_requested
 signal new_game_requested
 
 const Areas = preload("res://scripts/areas.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
 
@@ -18,6 +19,7 @@ const GOLD := Color("dbb879")
 const ACCESS_PASSWORD: String = "PLZKTKS"
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
+const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
 
 var unlocked: bool = false
 var current_area: String = "bramblewick"
@@ -28,7 +30,8 @@ const CREDIT_LINES: Array[String] = [
 	"A WebHatchery game, designed, written and built by Kalaith.",
 	"The music, footsteps and speech murmurs are original audio made for this game.",
 	"The title painting is original artwork made for this game.",
-	"Built on the WebHatchery Godot toolkit, the studio's own code. No third-party art, audio, fonts or libraries are bundled beyond the Godot Engine and the parts listed below.",
+	"Built on the WebHatchery Godot toolkit, the studio's own code. No third-party art, audio or libraries are bundled beyond the Godot Engine and the parts listed below.",
+	"Titles are set in Almendra by Ana Sanfelippo, other text in Cabin by The Cabin Project Authors. Both are under the SIL Open Font License.",
 ]
 ## Whether a save holds anything a new game would discard; it asks first if so.
 var has_progress: bool = false
@@ -87,6 +90,14 @@ func request_new_game() -> void:
 		new_game_requested.emit()
 
 
+func open_credits() -> void:
+	var kit := UiKit.new()
+	kit.palette.display_font = Fonts.DISPLAY
+	var page: CreditsPage = CreditsPage.open(self, kit, CREDIT_LINES)
+	page.notices = Fonts.notices()
+	page.licence_view.text = page.licence_text()
+
+
 func submit_password(value: String) -> bool:
 	# Deliberately exact; this is a convenience shortcut, not account security.
 	if value != ACCESS_PASSWORD:
@@ -125,6 +136,7 @@ func _refresh() -> void:
 
 func _build_controls() -> void:
 	_heading = _label("Small\nFollowing", 78, WHITE)
+	Fonts.use_display(_heading)
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heading.add_theme_constant_override("outline_size", 10)
 	_heading.add_theme_color_override("font_outline_color", INK)
@@ -170,7 +182,7 @@ func _build_controls() -> void:
 	settings.pressed.connect(func() -> void: settings_requested.emit())
 	_menu.add_child(settings)
 	var credits: Button = _button("Credits", false)
-	credits.pressed.connect(func() -> void: CreditsPage.open(self, null, CREDIT_LINES))
+	credits.pressed.connect(open_credits)
 	_menu.add_child(credits)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 10

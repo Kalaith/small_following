@@ -3,6 +3,7 @@ extends Node2D
 ## Artwork is original procedural geometry, reusing the village's prop language.
 
 const Village = preload("res://scripts/village.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 const WORLD_SIZE := Vector2(1560, 1100)
 const AREA_ID: String = "bellmarket"
 
@@ -82,8 +83,7 @@ func _draw() -> void:
 		draw_rect(Rect2(986, 318 + step * 8, 174, 6), Color("b3a690"))
 	_draw_bunting(Vector2(385, 238), Vector2(1115, 216))
 	_draw_bunting(Vector2(925, 900), Vector2(1310, 818))
-	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(673, 1020), "BELLMARKET", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("716951"))
+	draw_string(Fonts.DISPLAY, Vector2(673, 1020), "BELLMARKET", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("716951"))
 
 
 func _paver_style(tint: Color) -> StyleBoxFlat:

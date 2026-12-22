@@ -12,6 +12,7 @@ signal travel_requested(area_id: String)
 signal argument_toggled(argument: String)
 
 const Style = preload("res://scripts/ritual_style.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 const INK := Style.INK
 const PANEL := Style.PANEL
 const LINE := Style.LINE
@@ -547,6 +548,7 @@ func _build_controls() -> void:
 	)
 	add_child(graph)
 	_title_label = _label("The circle grows.", 34, WHITE)
+	Fonts.use_display(_title_label)
 	_subtitle_label = _label("ROUND COMPLETE", 12, MUTED)
 	_coins_label = _label("0  donations", 23, LILAC)
 	_recruits_label = _label("0  recruits available", 20, LILAC)
@@ -556,6 +558,7 @@ func _build_controls() -> void:
 	add_child(_detail_box)
 	_branch_label = _label("THE VOICE  /  RING I", 12, VIOLET, _detail_box)
 	_node_title = _label("Choose an inscription", 26, WHITE, _detail_box)
+	Fonts.use_display(_node_title)
 	_node_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rank_label = _label("RANK 0 / 1", 13, VIOLET, _detail_box)
 	_detail_gap(8)

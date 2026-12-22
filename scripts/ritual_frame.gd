@@ -3,6 +3,7 @@ extends RefCounted
 ## screen owns the controls; this only places and builds them.
 
 const Style = preload("res://scripts/ritual_style.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 ## Height of the argument card row the graph gives up at Quillmoor.
 const CARD_ROW: float = 84.0
 
@@ -106,6 +107,7 @@ func build_completion() -> void:
 	screen._demo_panel.add_child(body)
 	_centered_label(body, "THE CIRCLE IS COMPLETE", 13, Style.VIOLET)
 	screen.demo_message_label = _centered_label(body, "This is the end of the demo", 30, Style.WHITE)
+	Fonts.use_display(screen.demo_message_label)
 	screen._demo_description = _centered_label(body, "Every inscription is yours. You can keep playing in this village.", 17, Style.LILAC)
 	screen.destination_button = screen._button("Travel", true, body)
 	screen.destination_button.custom_minimum_size.y = 46

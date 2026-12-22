@@ -7,6 +7,7 @@ extends Node2D
 ## Artwork is original procedural geometry. People are balance data ("abbey.*").
 
 const Village = preload("res://scripts/village.gd")
+const Fonts = preload("res://scripts/fonts.gd")
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
 const Ground = preload("res://scripts/ground_detail.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
@@ -146,7 +147,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x - 16, 1500, 32, 60), Color("8d826e"))
 		draw_rect(Rect2(x - 20, 1494, 40, 8), Color("c9c2b2"))
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(1040, 1552), "THE ABBEY", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("4a3a5e"))
+	draw_string(Fonts.DISPLAY, Vector2(1040, 1552), "THE ABBEY", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("4a3a5e"))
 	for zone in [["PILGRIM GATE", Vector2(80, 1200)], ["SCRIPTORIUM", Vector2(80, 850)], ["CLOISTER", Vector2(1420, 680)], ["ABBEY TERRACE", Vector2(200, 50)]]:
 		draw_string(font, zone[1], zone[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("5d4a44"))
 
