@@ -2,7 +2,8 @@ extends Node2D
 ## The abbey's procession. Whoever is won here, by the cultist or a helper,
 ## leaves their place and walks up the pilgrim way to stand before the Pope and
 ## plead; each one standing pleads every second at a strength set by their
-## standing in the abbey. Everything resets each round. The procession lives on
+## standing in the abbey. The leaders won on earlier maps set out from the gate as
+## the round begins and stand beside the throne. Everything resets each round. The procession lives on
 ## the abbey's floor; the pleaders themselves are Y-sorted actors.
 
 const Balance = preload("res://addons/hatchery/core/balance.gd")
@@ -10,12 +11,16 @@ const Abbey = preload("res://scripts/abbey.gd")
 const AbbeyRules = preload("res://scripts/abbey_rules.gd")
 const NavGrid = preload("res://scripts/nav_grid.gd")
 const Pleader = preload("res://scripts/pleader.gd")
+const Leader = preload("res://scripts/leader.gd")
+## How far apart the leaders set out at the gate.
+const LEADER_GAP: float = 46.0
 ## A cell no route can start or end on.
 const NO_CELL := Vector2i(-9999, -9999)
 const SEARCH_CELLS: int = 5
 
 var progression: RefCounted = null
 var pleaders: Array[Node2D] = []
+var leaders: Array[Node2D] = []
 ## Advocates the Pope needs standing before he hears the cultist.
 var needed: int = 1
 var _actors: Node2D = null
@@ -42,11 +47,38 @@ func refresh() -> void:
 
 
 func reset_round() -> void:
-	for pleader in pleaders:
-		if is_instance_valid(pleader):
-			pleader.get_parent().remove_child(pleader)
-			pleader.queue_free()
+	for person in pleaders + leaders:
+		if is_instance_valid(person):
+			person.get_parent().remove_child(person)
+			person.queue_free()
 	pleaders.clear()
+	leaders.clear()
+	_send_leaders()
+	queue_redraw()
+
+
+## Every leader won on the road here sets out from the gate for the throne.
+func _send_leaders() -> void:
+	var gate: Vector2 = Balance.vec(Balance.value("abbey.start"))
+	var coming: Array[Dictionary] = AbbeyRules.leaders(progression)
+	for index in range(coming.size()):
+		var from: Vector2 = gate + Vector2((index - (coming.size() - 1) * 0.5) * LEADER_GAP, -50)
+		var leader := Leader.new()
+		_actors.add_child(leader)
+		leader.name = "Leader_" + String(coming[index].id)
+		leader.set_out(String(coming[index].id), from, _route(from, Balance.vec(coming[index].at)), Balance.number("abbey.procession.walk_speed") * _walk_multiplier)
+		leaders.append(leader)
+
+
+## Leaders who have reached the throne.
+func leaders_standing() -> int:
+	return leaders.filter(func(leader: Node2D) -> bool: return leader.standing).size()
+
+
+## A waiting ring marks each leader's place, so an absent one is missed.
+func _draw() -> void:
+	for leader in Balance.list("abbey.leaders"):
+		draw_arc(Balance.vec(leader.at), 26, 0, TAU, 32, Color(0.36, 0.25, 0.54, 0.45), 2, true)
 
 
 ## The gathering reports every conversion: the person leaves for the throne.

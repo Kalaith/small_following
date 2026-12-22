@@ -23,10 +23,13 @@ Each map asks a different question:
 - **Rosecourt:** who have you already talked to today?
 - **The abbey:** who will stand beside you?
 
-Story thread: winning the King gives the cultist his approval to go before
-the Pope. A finished circle opens the road on even with bosses left behind, but
-the Pope takes his seat only for a pilgrim who has convinced every boss on
-every map, the King included, and has mastered every follower inscription (the
+Story thread: the cultist brings each earlier map's leader before the Pope: the
+Priest, the Guildmaster (Bellmarket has no boss, so he comes once its circle is
+complete), the Ringmaster, the Rector and the King. A finished circle opens the
+road on even with bosses left behind, but the won leaders stand beside the
+throne, and everything said there moves the Pope only by their share: two of
+five, two fifths. The Pope takes his seat for a pilgrim who has mastered every
+follower inscription (the
 helper, Market Hand, Barker, Teaching Assistant and Page nodes, and the abbey's
 own Company). The Pope's ears stay closed until enough of the won stand before
 him, and only they move him until then, so no cultist reaches him alone. His

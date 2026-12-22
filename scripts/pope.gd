@@ -2,11 +2,13 @@ extends "res://scripts/boss.gd"
 ## The Pope, on the cathedra before the church doors. The hardest person in the
 ## game: he needs an enormous conviction, hears the cultist only once enough
 ## advocates stand before him, and meanwhile is moved only by those advocates,
-## who plead every second. He takes his seat late (see AbbeyRules.pope_present).
+## who plead every second. All of it moves him only as far as the leaders of the
+## earlier maps stand beside him: with two of five, two fifths. He takes his seat late (see AbbeyRules.pope_present).
 ## Tuning is balance data "abbey.pope"; main supplies only active-round time. He
 ## carries no text: the HUD explains him, and a row of candles counts advocates.
 
 const DrawShapes = preload("res://addons/hatchery/draw/shapes.gd")
+const AbbeyRules = preload("res://scripts/abbey_rules.gd")
 const CANDLE_ROW: int = 11
 
 ## On the cathedra this round; false leaves it empty.
@@ -42,6 +44,11 @@ func reserved() -> bool:
 	return standing() < needed()
 
 
+## How open his heart is: the share of the earlier maps' leaders beside him.
+func openness() -> float:
+	return float(procession.leaders_standing()) / AbbeyRules.leader_count() if is_instance_valid(procession) else 1.0
+
+
 func advance(delta: float, in_range: bool, interval: float, phrase_conviction: float) -> void:
 	delta = maxf(0.0, delta)
 	_phase += delta
@@ -51,7 +58,7 @@ func advance(delta: float, in_range: bool, interval: float, phrase_conviction: f
 		return
 	# The advocates plead whether or not the cultist is near.
 	if is_instance_valid(procession):
-		progress = minf(conviction(), progress + procession.plea_rate() * delta)
+		progress = minf(conviction(), progress + procession.plea_rate() * openness() * delta)
 	if progress >= conviction():
 		_win()
 		return
@@ -60,7 +67,7 @@ func advance(delta: float, in_range: bool, interval: float, phrase_conviction: f
 		phrase_elapsed = 0.0
 		queue_redraw()
 		return
-	_hear_phrases(delta, interval, phrase_conviction, not reserved())
+	_hear_phrases(delta, interval, phrase_conviction * openness(), not reserved())
 	queue_redraw()
 
 

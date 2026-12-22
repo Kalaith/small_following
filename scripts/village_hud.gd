@@ -210,8 +210,7 @@ func _uni_context() -> String:
 func _rose_context() -> String:
 	if not game.round_active:
 		if game.progression.rose_king_won:
-			var left: int = AbbeyRules.bosses_left(game.progression).size()
-			return "The King's approval is yours" + (": bring every follower before the Pope." if left == 0 else ", but the Pope waits on %d boss%s behind you." % [left, "" if left == 1 else "es"])
+			return "The King will stand with you before the Pope (%d of %d leaders won)." % [AbbeyRules.leaders(game.progression).size(), AbbeyRules.leader_count()]
 		return "Round complete."
 	var king: Node2D = game.rose_king
 	if is_instance_valid(king) and king.listening:
@@ -242,14 +241,18 @@ func _abbey_context() -> String:
 	if not game.round_active:
 		if progression.abbey_pope_won:
 			return "The Pope has heard you. The campaign is won."
-		if not AbbeyRules.bosses_left(progression).is_empty():
-			return AbbeyRules.throne_reason(progression) + "."
+		var missing: Array[Dictionary] = AbbeyRules.leaders(progression, false)
+		if not missing.is_empty():
+			return "%d of %d leaders came with you. Still to win: %s." % [AbbeyRules.leader_count() - missing.size(), AbbeyRules.leader_count(), ", ".join(missing.map(func(leader: Dictionary) -> String: return String(leader.title)))]
 		var counts: Vector2i = AbbeyRules.fellowship(progression)
 		return "Round complete. Followers mastered: %d/%d." % [counts.x, counts.y]
 	if is_instance_valid(pope) and pope.listening:
 		if pope.reserved():
 			return "The Pope's ears are closed: only %d of %d advocates stand before him" % [pope.standing(), pope.needed()]
-		return "Pleading with the Pope... %d%%" % floori(100.0 * pope.progress / pope.conviction())
+		var moved: int = floori(100.0 * pope.progress / pope.conviction())
+		if pope.openness() < 1.0:
+			return "Pleading with the Pope... %d%%   ·   only %d of %d leaders beside him: your words count %d%%" % [moved, game.abbey_procession.leaders_standing(), AbbeyRules.leader_count(), roundi(pope.openness() * 100.0)]
+		return "Pleading with the Pope... %d%%" % moved
 	if is_instance_valid(game.nearest_group):
 		# The abbey's people carry no text, so the one being won is named here.
 		var group: Node2D = game.nearest_group
@@ -260,7 +263,7 @@ func _abbey_context() -> String:
 	if progression.abbey_pope_won:
 		return "The Pope has heard you.  Enjoy the abbey."
 	if is_instance_valid(pope) and pope.present:
-		return "The Pope: %d%% moved   ·   %d of %d advocates stand before him" % [floori(100.0 * pope.progress / pope.conviction()), pope.standing(), pope.needed()]
+		return "The Pope: %d%% moved   ·   %d of %d advocates   ·   %d of %d leaders beside him" % [floori(100.0 * pope.progress / pope.conviction()), pope.standing(), pope.needed(), game.abbey_procession.leaders_standing(), AbbeyRules.leader_count()]
 	return AbbeyRules.throne_reason(progression) + "." if is_instance_valid(pope) else ""
 
 
