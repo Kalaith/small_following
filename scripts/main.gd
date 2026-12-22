@@ -227,6 +227,7 @@ func show_title() -> void:
 	title_active = true
 	set_ritual_visible(false)
 	hud_layout.hide()
+	ending_screen.hide()
 	settings_button.hide()
 	title_screen.unlocked = title_screen.unlocked or progression.level_select_unlocked
 	var open_areas: Array[String] = Areas.IDS.filter(progression.is_area_unlocked)
@@ -314,7 +315,7 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_fullscreen"):
 		settings_wiring.set_fullscreen(not settings_wiring.is_fullscreen())
 		get_viewport().set_input_as_handled()
-	elif settings_screen.visible and event.is_action_pressed("toggle_ritual") and not round_active:
+	elif settings_screen.visible and event.is_action_pressed("toggle_ritual") and not round_active and not ending_screen.visible:
 		set_settings_visible(false)
 		set_ritual_visible(false)
 		get_viewport().set_input_as_handled()
@@ -329,7 +330,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		game_audio.toggle_mute()
 	elif event.is_action_pressed("toggle_voice"):
 		game_audio.toggle_voice()
-	elif settings_screen.visible:
+	elif settings_screen.visible or ending_screen.visible:
 		return
 	elif event.is_action_pressed("next_round"):
 		start_next_round()
@@ -351,8 +352,11 @@ func set_settings_visible(value: bool) -> void:
 	if value:
 		settings_wiring.refresh()
 		settings_screen.focus_first()
-	elif not settings_wiring.settings_timer.is_stopped():
-		settings_wiring.save_now()
+	else:
+		if ending_screen.visible:
+			ending_screen.focus_button()
+		if not settings_wiring.settings_timer.is_stopped():
+			settings_wiring.save_now()
 
 
 func _exit_tree() -> void:

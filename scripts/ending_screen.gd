@@ -56,6 +56,11 @@ func _ready() -> void:
 func open(rounds: int, followers: int, donations: int) -> void:
 	_stats_label.text = "%d rounds   ·   %d followers   ·   %d donations" % [rounds, followers, donations]
 	show()
+	focus_button()
+
+
+## The only control here, so it takes focus back when settings close over it.
+func focus_button() -> void:
 	_button.grab_focus()
 
 
