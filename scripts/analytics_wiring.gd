@@ -14,6 +14,8 @@ var _was_active: bool = false
 var _poll_left: float = POLL_SECONDS
 ## The campaign was not yet won when first seen, so winning it is a real finish.
 var _campaign_open: bool = false
+## Whether the Pope was already won when this round began: only the round that wins him is a win.
+var _won_before: bool = false
 
 
 func _init(owner_game: Node2D) -> void:
@@ -47,12 +49,13 @@ func _process(delta: float) -> void:
 		return
 	var active: bool = game.round_active
 	if active and not _was_active:
+		_won_before = game.progression.abbey_pope_won
 		client.run_started(RunReport.started(game.progression))
 	elif _was_active and not active:
 		var outcome: String = "finished"
 		if game.title_active:
 			outcome = "abandoned"
-		elif game.progression.abbey_pope_won:
+		elif game.progression.abbey_pope_won and not _won_before:
 			outcome = "won"
 		client.run_ended(RunReport.ended(game.progression, outcome, game.round_recruits, client.run_seconds()))
 		if outcome != "abandoned":
