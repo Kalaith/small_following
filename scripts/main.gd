@@ -218,6 +218,7 @@ func _build_title() -> void:
 	title_screen.level_requested.connect(_start_selected_level)
 	title_screen.settings_requested.connect(set_settings_visible.bind(true))
 	title_screen.new_game_requested.connect(start_new_game)
+	title_screen.music_pitch_changed.connect(func(pitch: float) -> void: game_audio.music.pitch_scale = pitch)
 	title_screen.hide()
 
 
@@ -236,6 +237,7 @@ func show_title() -> void:
 	ending_screen.hide()
 	settings_button.hide()
 	title_screen.unlocked = title_screen.unlocked or progression.level_select_unlocked
+	title_screen.ending_earned = progression.abbey_pope_won and AbbeyRules.ending(progression).complete
 	var open_areas: Array[String] = Areas.IDS.filter(progression.is_area_unlocked)
 	title_screen.configure(progression.active_area, open_areas, progression.has_progress())
 	title_screen.show()

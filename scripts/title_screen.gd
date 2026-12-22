@@ -5,9 +5,12 @@ signal continue_requested
 signal level_requested(area_id: String)
 signal settings_requested
 signal new_game_requested
+## The ending scene slows the music while it plays; main owns the music.
+signal music_pitch_changed(pitch: float)
 
 const Areas = preload("res://scripts/areas.gd")
 const Fonts = preload("res://scripts/fonts.gd")
+const PieEnding = preload("res://scripts/pie_ending.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
 
@@ -35,6 +38,10 @@ const CREDIT_LINES: Array[String] = [
 ]
 ## Whether a save holds anything a new game would discard; it asks first if so.
 var has_progress: bool = false
+## The true ending was earned in this save. Until then only the open seal shows
+## the button that plays it, so it is never given away.
+var ending_earned: bool = false
+var ending_button: Button
 var continue_button: Button
 var new_game_button: Button
 var confirm_new_game_button: Button
@@ -90,6 +97,18 @@ func request_new_game() -> void:
 		new_game_requested.emit()
 
 
+## Gerald's pie, straight from the menu; nothing in the save changes.
+func watch_ending() -> void:
+	var pie := PieEnding.new()
+	pie.music_pitch_changed.connect(func(pitch: float) -> void: music_pitch_changed.emit(pitch))
+	pie.finished.connect(func() -> void:
+		pie.queue_free()
+		ending_button.grab_focus())
+	add_child(pie)
+	pie.play()
+	pie.focus_button()
+
+
 func open_credits() -> void:
 	var kit := UiKit.new()
 	kit.palette.display_font = Fonts.DISPLAY
@@ -128,6 +147,7 @@ func _refresh() -> void:
 		_journey_label.text += " · %s is open" % Areas.words(open_areas.back(), "open")
 	# The confirmation and level list never share the menu, which keeps it on screen.
 	_level_choices.visible = unlocked and not _new_game_confirm.visible
+	ending_button.visible = unlocked or ending_earned
 	for control in _password_section:
 		control.visible = not unlocked
 	feedback_label.visible = not feedback_label.text.is_empty()
@@ -184,6 +204,9 @@ func _build_controls() -> void:
 	var credits: Button = _button("Credits", false)
 	credits.pressed.connect(open_credits)
 	_menu.add_child(credits)
+	ending_button = _button("Watch the ending", false)
+	ending_button.pressed.connect(watch_ending)
+	_menu.add_child(ending_button)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 10
 	_menu.add_child(spacer)

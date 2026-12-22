@@ -283,6 +283,11 @@ func _build_overlay() -> void:
 	_button.add_theme_font_size_override("font_size", 19)
 	_button.pressed.connect(_finish)
 	add_child(_button)
+	# Keys and pads never wander to the page behind the scene.
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		_button.set_focus_neighbor(side, ^".")
+	_button.focus_next = ^"."
+	_button.focus_previous = ^"."
 
 
 func _finish() -> void:
