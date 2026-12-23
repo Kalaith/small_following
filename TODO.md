@@ -4,7 +4,7 @@ Release scope is the six-area campaign through the hilltop abbey and the Pope, a
 
 The Pope was retuned on 23 December 2026 so he can be won (`docs/RELEASE.md`). The build
 named there predates that, the pause, the controls and the save changes, so make a new one
-(`.\publish.ps1 -BuildOnly`) before the task below. Keep the project's restriction on new
+(`.\publish.ps1 -BuildOnly -Windows`) before the task below. Keep the project's restriction on new
 tests, scripts and fixtures.
 
 ## Next agent tasks for Steam
